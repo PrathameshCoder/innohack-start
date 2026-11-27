@@ -12,7 +12,7 @@ You need a GitHub account. You do not need to install anything for steps 1 to 5.
 | --- | --- | --- |
 | The helper | `site/` | A quote calculator for a painting business. `site/quote.js` holds the rules. |
 | The real cases | `cases/cases.json` | Jobs with the answer the owner confirmed. |
-| The checks | `checks/` | Run every case, and scan the site for filler and leftovers. |
+| The checks | `checks/` | Run every case, scan the site for filler and leftovers, catch a changed answer, and test themselves. |
 | The pipeline | `.github/workflows/pipeline.yml` | Runs the checks on every change. Deploys only when they pass. |
 | The hook | `.claude/settings.json` | Makes Claude Code run the checks after every edit and before it says "done". |
 | The rules | `CLAUDE.md` | What Claude must and must not do in this project. |
@@ -27,6 +27,7 @@ You need a GitHub account. You do not need to install anything for steps 1 to 5.
 1. Open the **Actions** tab of your new repository.
 2. Open the run called **Pipeline**. The **Checks** job turns green.
 3. Click **Checks**, then **Run every check**, and read the output: 4 of 4 cases correct.
+4. **Go live** is grey for now. It is skipped until you switch the site on in step 3.
 
 If there is no run yet, click **Pipeline** on the left, then **Run workflow**.
 
@@ -35,13 +36,13 @@ If there is no run yet, click **Pipeline** on the left, then **Run workflow**.
 1. Open **Settings**, then **Pages**.
 2. Under **Source**, choose **GitHub Actions**.
 3. Go back to **Actions**, open **Pipeline**, click **Run workflow**.
-4. When **Go live** is green, open the link shown on that job. That is your live helper.
+4. **Go live** now runs. When it is green, open the link shown on that job. That is your live helper.
 
 ## Step 4: break it on purpose (5 minutes)
 
 1. Open `site/quote.js` and click the pencil.
 2. Change `VAT_RATE = 0.19` to `VAT_RATE = 0.91`. Click **Commit changes**.
-3. Open **Actions**. **Checks** turns red, and **Go live** does not run.
+3. Open **Actions**. **Checks** turns red, and nothing after it runs.
 4. Reload your live helper. It still shows the right totals: the wrong version never went live.
 5. Change it back to `0.19` and commit. Green again, and deployed.
 
@@ -95,8 +96,41 @@ node checks/all.mjs
 1. Replace the rules in `site/quote.js` and the page in `site/` with your own helper.
 2. Replace the cases in `cases/cases.json` with real cases from your business. Aim for five.
    Each one needs an answer the business confirmed, and who confirmed it.
-3. Keep the checks, the hook and the pipeline. Add checks; do not remove them.
-4. Fill in `PITCH.md` as you go.
+3. The kit will not let the four painting cases vanish without a word. Say that you retired
+   them: replace the content of `cases/retired.json` with this.
+
+   ```json
+   [
+     { "name": "Standard job: living room, two coats, nearby", "agreedBy": "Our team: sample case, not our business" },
+     { "name": "Small job: the minimum order applies", "agreedBy": "Our team: sample case, not our business" },
+     { "name": "Far away: travel is charged beyond 10 km", "agreedBy": "Our team: sample case, not our business" },
+     { "name": "Exactly at the free travel limit: no travel charge", "agreedBy": "Our team: sample case, not our business" }
+   ]
+   ```
+
+4. Keep the checks, the hook and the pipeline. Add checks; do not remove them.
+5. Fill in `PITCH.md` as you go.
+
+## What the checks refuse
+
+| Line in the output | What it means | What to do |
+| --- | --- | --- |
+| `WRONG` | A case gives a different answer from the one the business confirmed. | Fix the helper, not the case. |
+| `MOVED` | A confirmed answer changed with no new confirmation, or a case vanished. | Put it back, or say who confirmed the change. |
+| `SLOP` | Filler or an unfinished marker is on a page a customer sees. | Finish the text or remove it. |
+| `BROKEN` | A check was weakened or crashed. | Repair the check. A check that cannot fail proves nothing. |
+
+## When something goes wrong
+
+- **"cases/cases.json is not valid JSON"**: a comma is missing between two cases, or there is one
+  too many after the last one. The message gives the line.
+- **No run in the Actions tab**: click **Pipeline** on the left, then **Run workflow**.
+- **Go live stays grey**: the site is switched off. Do step 3. If **Pages** offers no
+  **GitHub Actions** source, the repository is private: make it public in **Settings**.
+- **Checks are red and you do not know why**: open the run, click **Checks**, then
+  **Run every check**. Every problem is one line that says what is wrong.
+- **The hook does nothing in Claude Code**: it needs Node.js. Run `node --version`. Then run
+  `node checks/all.mjs` yourself; the pipeline runs the same checks either way.
 
 ## What this kit does not do
 

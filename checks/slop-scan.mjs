@@ -1,4 +1,4 @@
-// Check 2: the slop scan.
+// Check: the slop scan.
 // Looks through everything a customer could see (the site folder) for text that
 // looks finished but is not: filler, leftovers and unfinished markers.
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -19,6 +19,11 @@ const MARKERS = [
   { pattern: /example\.com/i, why: "example address left in" },
 ];
 
+// Returns the reasons a single line counts as slop. Empty list: the line is clean.
+export function findSlop(line) {
+  return MARKERS.filter((marker) => marker.pattern.test(line)).map((marker) => marker.why);
+}
+
 function filesIn(dir) {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
@@ -29,15 +34,17 @@ function filesIn(dir) {
 export function slopScan() {
   const problems = [];
   const files = filesIn(join(root, "site")).filter((f) => /\.(html|js|css|json|md|txt)$/.test(f));
+  if (files.length === 0) {
+    return { files: 0, problems: ["the site folder has no pages to scan. Nothing to check means nothing was checked."] };
+  }
   for (const file of files) {
-    const lines = readFileSync(file, "utf8").split("\n");
-    lines.forEach((line, i) => {
-      for (const marker of MARKERS) {
-        if (marker.pattern.test(line)) {
-          problems.push(`${relative(root, file)} line ${i + 1}: ${marker.why} ("${line.trim().slice(0, 60)}")`);
+    readFileSync(file, "utf8")
+      .split("\n")
+      .forEach((line, i) => {
+        for (const why of findSlop(line)) {
+          problems.push(`${relative(root, file)} line ${i + 1}: ${why} ("${line.trim().slice(0, 60)}")`);
         }
-      }
-    });
+      });
   }
   return { files: files.length, problems };
 }

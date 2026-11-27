@@ -1,9 +1,9 @@
 // The Claude Code hook. Claude Code runs this by itself (see .claude/settings.json):
-//   after every file edit  -> Claude is told straight away when a check breaks
+//   after every file edit   -> Claude is told straight away when a check breaks
 //   before Claude says done -> Claude is sent back to work while a check is red
 // Exit code 2 is how a hook tells Claude Code "blocked, here is why".
+// If the checks cannot run at all, that also blocks: unknown is not done.
 import { readFileSync } from "node:fs";
-import { runAll } from "./all.mjs";
 
 const mode = process.argv[2] || "edit";
 
@@ -14,7 +14,14 @@ try {
   event = {};
 }
 
-const result = runAll();
+let result;
+try {
+  const { runAll } = await import("./all.mjs");
+  result = runAll();
+} catch (error) {
+  result = { ok: false, report: `The checks could not run: ${error.message}\nRESULT: checks FAILED. Not done yet.` };
+}
+
 if (result.ok) process.exit(0);
 
 if (mode === "stop" && event.stop_hook_active) {

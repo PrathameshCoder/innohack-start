@@ -19,6 +19,8 @@ Run it yourself before you say you are finished. A hook runs it too.
 
 - Do not change an `expected` value or delete a case to make a check pass. If a case looks
   wrong, stop and ask the person. Only the business can change a right answer.
+- Do not edit `cases/retired.json` or a `confirmedBy` entry yourself. Those record what a
+  person in the business agreed to. Ask the person to make that change.
 - Do not invent prices, rates, rules or `confirmedBy` entries. If you do not know a rule, ask.
 - Do not weaken or remove a check, the hook or the pipeline to get to green.
 - Do not leave filler in `site/`: no unfinished markers, no sample text, no promises of
@@ -28,5 +30,6 @@ Run it yourself before you say you are finished. A hook runs it too.
 
 - `site/` is what the customer sees. `site/quote.js` holds the business rules.
 - `cases/cases.json` holds the real cases and their confirmed answers.
-- `checks/` holds the checks. `checks/all.mjs` runs all of them.
+- `checks/` holds the checks. `checks/all.mjs` runs all of them: a self-test, the real cases,
+  a comparison with the last saved cases, and the slop scan.
 - `.claude/settings.json` wires the hook. `.github/workflows/pipeline.yml` is the pipeline.
