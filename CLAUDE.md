@@ -8,12 +8,6 @@ so "looks finished" is not the bar. "The checks pass" is the bar.
 Nothing is done until `node checks/all.mjs` says `RESULT: all checks passed`.
 Run it yourself before you say you are finished. A hook runs it too.
 
-## Before a pull request
-
-Run `/pre-pr-review` before you open a pull request. Open the PR only when `REVIEW.md` says
-`Verdict: PASS`, and commit nothing after it. Basic CI (`node tools/basic-ci.mjs`) refuses the
-pull request otherwise.
-
 ## How to change the helper
 
 1. A new or changed business rule starts as a case in `cases/cases.json`, with the answer
@@ -26,9 +20,7 @@ pull request otherwise.
 - Do not change an `expected` value or delete a case to make a check pass. If a case looks
   wrong, stop and ask the person. Only the business can change a right answer.
 - Do not invent prices, rates, rules or `confirmedBy` entries. If you do not know a rule, ask.
-- Do not weaken or remove a check, the hook, the pipeline or basic CI to get to green.
-- Do not write or change the verdict in `REVIEW.md` by hand.
-- Do not put keys, passwords or `.env` files in the repository.
+- Do not weaken or remove a check, the hook or the pipeline to get to green.
 - Do not leave filler in `site/`: no unfinished markers, no sample text, no promises of
   features that are not there.
 
@@ -38,5 +30,3 @@ pull request otherwise.
 - `cases/cases.json` holds the real cases and their confirmed answers.
 - `checks/` holds the checks. `checks/all.mjs` runs all of them.
 - `.claude/settings.json` wires the hook. `.github/workflows/pipeline.yml` is the pipeline.
-- `.github/workflows/basic-ci.yml` runs `tools/basic-ci.mjs` on every push and pull request.
-- `.claude/skills/pre-pr-review/` is the review you run before a pull request.

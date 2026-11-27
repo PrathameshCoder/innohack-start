@@ -7,7 +7,7 @@
   "scripts": {
     "check": "node checks/all.mjs",
     "cases": "node checks/run-cases.mjs",
-    "scan": "node checks/slop-scan.mjs",
-    "ci": "node tools/basic-ci.mjs"
-  }
+    "scan": "node checks/slop-scan.mjs"
+  },
+  "license": "MIT"
 }

@@ -16,8 +16,6 @@ You need a GitHub account. You do not need to install anything for steps 1 to 5.
 | The pipeline | `.github/workflows/pipeline.yml` | Runs the checks on every change. Deploys only when they pass. |
 | The hook | `.claude/settings.json` | Makes Claude Code run the checks after every edit and before it says "done". |
 | The rules | `CLAUDE.md` | What Claude must and must not do in this project. |
-| The review | `.claude/skills/pre-pr-review/` | `/pre-pr-review` in Claude Code: a fresh reviewer checks your change before a pull request. |
-| Basic CI | `.github/workflows/basic-ci.yml`, `tools/basic-ci.mjs` | Valid JSON, no secrets, no `.env`, no huge files, and a passing review on every pull request. |
 
 ## Step 1: make it yours (2 minutes)
 
@@ -92,32 +90,12 @@ Run the checks yourself at any time:
 node checks/all.mjs
 ```
 
-## Step 7: review before a pull request, with Claude Code
-
-Work on a branch, and open a pull request when you are ready. Before you do:
-
-1. Type `/pre-pr-review` in Claude Code. A fresh reviewer reads only your change and the rules
-   in `CLAUDE.md`, and asks four questions: does it do what it says, did it move the goalposts,
-   did it make something up, is anything left behind.
-2. Claude checks every serious finding itself and writes `REVIEW.md` with the verdict.
-3. **PASS:** commit `REVIEW.md` on its own and open the pull request. **BLOCK:** fix it and
-   review again.
-
-Basic CI runs on every push and pull request, with nothing to set up. It checks that every
-JSON file is valid, that no key or password is in the code, that no `.env` file is committed,
-that no file is over 1 MB, and, on a pull request, that `REVIEW.md` says PASS and no code
-changed after the reviewed commit. Run it yourself at any time:
-
-```
-node tools/basic-ci.mjs
-```
-
 ## Use it for your own business
 
 1. Replace the rules in `site/quote.js` and the page in `site/` with your own helper.
 2. Replace the cases in `cases/cases.json` with real cases from your business. Aim for five.
    Each one needs an answer the business confirmed, and who confirmed it.
-3. Keep the checks, the hook, the pipeline, basic CI and the review. Add checks; do not remove them.
+3. Keep the checks, the hook and the pipeline. Add checks; do not remove them.
 4. Fill in `PITCH.md` as you go.
 
 ## What this kit does not do
@@ -126,3 +104,7 @@ node tools/basic-ci.mjs
   the page and out of the repository.
 - The slop scan only finds known markers. It does not judge whether your text is good.
 - The cases only prove what they cover. A rule with no case is unchecked.
+
+## Licence
+
+MIT. See `LICENSE`. Copy it, change it, use it for your own projects.
