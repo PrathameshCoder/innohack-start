@@ -46,7 +46,9 @@ export function runCases(helper = quote) {
   cases.forEach((c, index) => {
     const label = c && c.name ? c.name : `case ${index + 1}`;
     if (!c || typeof c !== "object") {
-      problems.push(`${label}: this entry is not a case. A case looks like { "name": ..., "input": ..., "expected": ..., "confirmedBy": ... }`);
+      problems.push(
+        `${label}: this entry is not a case. A case looks like { "name": ..., "input": ..., "expected": ..., "confirmedBy": ... }`,
+      );
       return;
     }
     if (!c.name || String(c.name).trim() === "") {

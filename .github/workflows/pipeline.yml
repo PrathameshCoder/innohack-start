@@ -1,6 +1,10 @@
 name: Pipeline
 
 # Every change runs the checks. Only a change that passes them goes live.
+#
+# Actions are pinned to a full commit, with the version in a comment, so a moved
+# tag cannot change what runs here. Dependabot (.github/dependabot.yml) keeps
+# them up to date. The security scans are in security.yml.
 
 on:
   push:
@@ -21,7 +25,7 @@ jobs:
   check:
     name: Checks
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
     env:
@@ -32,15 +36,18 @@ jobs:
       NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Full history, so the checks can compare the cases with the version before.
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           # The checks import the app's TypeScript directly, which needs Node 22.18 or newer.
           node-version: 24
-          cache: npm
+          # No package cache: this job builds what goes live, and a cache written by
+          # another run must not be able to change that build.
+          package-manager-cache: false
       # Before the checks: the database rules check needs a package.
       - name: Install the packages
         run: npm ci
@@ -50,10 +57,28 @@ jobs:
         run: |
           node --version
           node checks/all.mjs
-      - name: Lint and type check
-        run: |
-          npm run lint
-          npm run typecheck
+      - name: Check the formatting (Prettier)
+        run: npm run format:check
+      - name: Lint (ESLint, no warnings allowed)
+        run: npm run lint -- --max-warnings=0
+      - name: Type check
+        run: npm run typecheck
+      # Ruff checks Python. There is none in this project yet; this keeps any that is
+      # added to the same standard.
+      - name: Lint Python (Ruff)
+        uses: astral-sh/ruff-action@278981a28ce3188b1e39527901f38254bf3aac89 # v4.1.0
+        with:
+          args: check
+      - name: Check Python formatting (Ruff)
+        uses: astral-sh/ruff-action@278981a28ce3188b1e39527901f38254bf3aac89 # v4.1.0
+        with:
+          args: format --check
+      # The packages that end up in the browser must have no known high or critical hole.
+      - name: Audit the packages for known holes
+        run: npm audit --omit=dev --audit-level=high
+      # Every package came from the npm registry unchanged.
+      - name: Verify package signatures
+        run: npm audit signatures
       - name: Build the app
         run: npm run build
       - name: Check the built app
@@ -61,13 +86,38 @@ jobs:
       # Only what passed every step above is handed to "Go live".
       - name: Keep the checked build
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: out
 
+  oldest-node:
+    name: Checks on the oldest supported Node
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          # The lowest version package.json promises ("engines"). Keep the two in step.
+          node-version: 22.18.0
+          package-manager-cache: false
+      - name: Install the packages
+        run: npm ci
+      - name: Run every check
+        env:
+          BASELINE_REF: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
+        run: |
+          node --version
+          node checks/all.mjs
+
   site:
     name: Is the site switched on?
-    needs: check
+    needs: [check, oldest-node]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -80,8 +130,9 @@ jobs:
         id: pages
         env:
           GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
         run: |
-          if gh api "repos/${{ github.repository }}/pages" >/dev/null 2>&1; then
+          if gh api "repos/$REPOSITORY/pages" >/dev/null 2>&1; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
             echo "GitHub Pages is on. The next job puts this version live." >> "$GITHUB_STEP_SUMMARY"
           else
@@ -92,7 +143,7 @@ jobs:
 
   deploy:
     name: Go live
-    needs: [check, site]
+    needs: [check, oldest-node, site]
     if: needs.site.outputs.enabled == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -103,6 +154,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

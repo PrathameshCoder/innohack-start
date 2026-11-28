@@ -109,7 +109,11 @@ export function AppSidebar({ data, onEditProfile, onReset }: Props) {
                   return (
                     <SidebarMenuItem key={href}>
                       <SidebarMenuButton asChild isActive={active} tooltip={label} className="h-10 md:h-9">
-                        <Link href={href} aria-current={active ? "page" : undefined} onClick={() => setOpenMobile(false)}>
+                        <Link
+                          href={href}
+                          aria-current={active ? "page" : undefined}
+                          onClick={() => setOpenMobile(false)}
+                        >
                           <Icon aria-hidden />
                           <span>{label}</span>
                         </Link>
@@ -175,9 +179,7 @@ export function AppSidebar({ data, onEditProfile, onReset }: Props) {
               </span>
               <span className="grid min-w-0 flex-1 text-left leading-tight">
                 <span className="truncate font-medium">{viewer?.name ?? "Loading"}</span>
-                <span className="truncate text-xs text-muted-foreground">
-                  {viewer ? ROLE_LABELS[viewer.role] : ""}
-                </span>
+                <span className="truncate text-xs text-muted-foreground">{viewer ? ROLE_LABELS[viewer.role] : ""}</span>
               </span>
               <PencilIcon aria-hidden className="text-muted-foreground" />
             </SidebarMenuButton>

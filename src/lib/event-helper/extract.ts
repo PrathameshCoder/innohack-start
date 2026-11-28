@@ -24,10 +24,7 @@ export interface Extraction {
 
 // Shown to the person using the helper.
 export const SUPPORTED_FORMATS: [string, string][] = [
-  [
-    "Labelled lines",
-    "Title, Date, Time, When, Place, Where, Link (or Titel, Datum, Uhrzeit, Zeit, Wann, Ort, Wo)",
-  ],
+  ["Labelled lines", "Title, Date, Time, When, Place, Where, Link (or Titel, Datum, Uhrzeit, Zeit, Wann, Ort, Wo)"],
   ["Title without a label", "The first line, unless it is a greeting or holds a date, time or link"],
   ["Dates", "2026-12-03, 03.12.2026, 3 December 2026, December 3, 2026, 3. Dezember 2026"],
   ["Times", "18:00, 18:00-20:00, 6 pm, 6-8 pm, 18 Uhr, 18.00 Uhr"],
@@ -38,27 +35,94 @@ export const SUPPORTED_FORMATS: [string, string][] = [
 type Label = "title" | "date" | "time" | "when" | "end" | "place" | "link";
 
 const LABELS: Record<string, Label> = {
-  title: "title", titel: "title", event: "title", veranstaltung: "title",
-  date: "date", datum: "date",
-  time: "time", start: "time", uhrzeit: "time", zeit: "time", beginn: "time",
-  when: "when", wann: "when",
-  end: "end", ende: "end",
-  place: "place", location: "place", venue: "place", where: "place", ort: "place", wo: "place", raum: "place",
-  link: "link", url: "link", registration: "link", anmeldung: "link", "sign up": "link", signup: "link",
+  title: "title",
+  titel: "title",
+  event: "title",
+  veranstaltung: "title",
+  date: "date",
+  datum: "date",
+  time: "time",
+  start: "time",
+  uhrzeit: "time",
+  zeit: "time",
+  beginn: "time",
+  when: "when",
+  wann: "when",
+  end: "end",
+  ende: "end",
+  place: "place",
+  location: "place",
+  venue: "place",
+  where: "place",
+  ort: "place",
+  wo: "place",
+  raum: "place",
+  link: "link",
+  url: "link",
+  registration: "link",
+  anmeldung: "link",
+  "sign up": "link",
+  signup: "link",
 };
 
 const MONTHS: Record<string, number> = {
-  january: 1, januar: 1, jan: 1, february: 2, februar: 2, feb: 2, march: 3, "märz": 3, maerz: 3, mar: 3,
-  april: 4, apr: 4, may: 5, mai: 5, june: 6, juni: 6, jun: 6, july: 7, juli: 7, jul: 7, august: 8, aug: 8,
-  september: 9, sept: 9, sep: 9, october: 10, oktober: 10, oct: 10, okt: 10, november: 11, nov: 11,
-  december: 12, dezember: 12, dec: 12, dez: 12,
+  january: 1,
+  januar: 1,
+  jan: 1,
+  february: 2,
+  februar: 2,
+  feb: 2,
+  march: 3,
+  märz: 3,
+  maerz: 3,
+  mar: 3,
+  april: 4,
+  apr: 4,
+  may: 5,
+  mai: 5,
+  june: 6,
+  juni: 6,
+  jun: 6,
+  july: 7,
+  juli: 7,
+  jul: 7,
+  august: 8,
+  aug: 8,
+  september: 9,
+  sept: 9,
+  sep: 9,
+  october: 10,
+  oktober: 10,
+  oct: 10,
+  okt: 10,
+  november: 11,
+  nov: 11,
+  december: 12,
+  dezember: 12,
+  dec: 12,
+  dez: 12,
 };
-const MONTH = Object.keys(MONTHS).sort((a, b) => b.length - a.length).join("|");
+const MONTH = Object.keys(MONTHS)
+  .sort((a, b) => b.length - a.length)
+  .join("|");
 const NOT_LETTER = "(?![a-zäöüß])";
 
 const WEEKDAYS: Record<string, number> = {
-  sunday: 0, sonntag: 0, monday: 1, montag: 1, tuesday: 2, dienstag: 2, wednesday: 3, mittwoch: 3,
-  thursday: 4, donnerstag: 4, friday: 5, freitag: 5, saturday: 6, samstag: 6, sonnabend: 6,
+  sunday: 0,
+  sonntag: 0,
+  monday: 1,
+  montag: 1,
+  tuesday: 2,
+  dienstag: 2,
+  wednesday: 3,
+  mittwoch: 3,
+  thursday: 4,
+  donnerstag: 4,
+  friday: 5,
+  freitag: 5,
+  saturday: 6,
+  samstag: 6,
+  sonnabend: 6,
 };
 const WEEKDAY = new RegExp(`(${Object.keys(WEEKDAYS).join("|")})`, "gi");
 
@@ -66,7 +130,8 @@ const RELATIVE =
   /(?<![a-zäöü])(today|tonight|tomorrow|heute|morgen|(?:next|this|coming) (?:week|\w+day)|(?:nächste[nrs]?|kommende[nrs]?|diese[nrs]?) \w+|\w+day|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)(?![a-zäöü])/i;
 const APPROXIMATE = /(?<![a-zäöü])(ca\.|circa|around|about|approx\.?|gegen|ungefähr|c\.t\.)|\d\s*ish\b/i;
 const GREETING = /^(hi|hello|hey|dear|hallo|liebe[rs]?|moin|servus|good (morning|evening))(?![a-zäöü])/i;
-const NOT_KNOWN = /^(tba|tb[ad]|to be (announced|confirmed|decided)|unknown|noch offen|folgt|wird noch bekannt ?gegeben|-+)\.?$/i;
+const NOT_KNOWN =
+  /^(tba|tb[ad]|to be (announced|confirmed|decided)|unknown|noch offen|folgt|wird noch bekannt ?gegeben|-+)\.?$/i;
 const URL_PATTERN = /\bhttps?:\/\/[^\s<>"]+/gi;
 
 interface Line {
@@ -77,7 +142,12 @@ interface Line {
 function readLines(notes: string): Line[] {
   return notes
     .split(/\r?\n/)
-    .map((raw) => raw.replace(/\*/g, "").replace(/^\s*[-•>]\s+/, "").trim())
+    .map((raw) =>
+      raw
+        .replace(/\*/g, "")
+        .replace(/^\s*[-•>]\s+/, "")
+        .trim(),
+    )
     .filter(Boolean)
     .map((text) => {
       const match = /^([A-Za-zÄÖÜäöü][A-Za-zÄÖÜäöü ]{0,18}?)\s*:\s*(.*)$/.exec(text);
@@ -126,11 +196,17 @@ function takeDates(line: string): { found: DateFound[]; rest: string } {
   take(/(?<![\d.])(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})?(?!\d)/g, (m) => full(m[3], Number(m[2]), Number(m[1])));
   take(/(?<![\d/])\d{1,2}\/\d{1,2}(?:\/\d{2,4})?(?![\d/])/g, () => ({ iso: null, problem: "slash" }));
   take(
-    new RegExp(`(?<![\\d.:])(\\d{1,2})(?:st|nd|rd|th|\\.)?\\s*(?:of\\s+)?(${MONTH})${NOT_LETTER}\\.?(?:\\s*,?\\s*(\\d{4}))?`, "gi"),
+    new RegExp(
+      `(?<![\\d.:])(\\d{1,2})(?:st|nd|rd|th|\\.)?\\s*(?:of\\s+)?(${MONTH})${NOT_LETTER}\\.?(?:\\s*,?\\s*(\\d{4}))?`,
+      "gi",
+    ),
     (m) => full(m[3], MONTHS[m[2].toLowerCase()], Number(m[1])),
   );
   take(
-    new RegExp(`(?<![a-zäöü])(${MONTH})${NOT_LETTER}\\.?\\s+(\\d{1,2})(?!\\d|:|\\.\\d)(?:st|nd|rd|th)?(?:\\s*,?\\s*(\\d{4}))?`, "gi"),
+    new RegExp(
+      `(?<![a-zäöü])(${MONTH})${NOT_LETTER}\\.?\\s+(\\d{1,2})(?!\\d|:|\\.\\d)(?:st|nd|rd|th)?(?:\\s*,?\\s*(\\d{4}))?`,
+      "gi",
+    ),
     (m) => full(m[3], MONTHS[m[1].toLowerCase()], Number(m[2])),
   );
   return { found, rest };
@@ -164,7 +240,10 @@ function readDate(lines: string[], today: string): { value: string | null; issue
     if (named.length > 0 && !named.includes(weekday)) {
       return {
         value: null,
-        issue: ["unclear", `The notes say ${WEEKDAY_NAMES[named[0]]}, but ${formatDate(day)} is a ${WEEKDAY_NAMES[weekday]}. Choose the right date.`],
+        issue: [
+          "unclear",
+          `The notes say ${WEEKDAY_NAMES[named[0]]}, but ${formatDate(day)} is a ${WEEKDAY_NAMES[weekday]}. Choose the right date.`,
+        ],
       };
     }
     if (day < today) return { value: day, issue: ["unclear", "This date is in the past. Check it."] };
@@ -187,10 +266,7 @@ interface TimeFound {
 }
 
 const ONE_TIME = "(\\d{1,2})(?:([:.])(\\d{2}))?\\s*(?:(a\\.?m\\.?|p\\.?m\\.?|uhr)(?![a-zäöü]))?";
-const TIMES = new RegExp(
-  `(?<![\\d.:])${ONE_TIME}(?:\\s*(?:-|–|—|to|bis|until)\\s*${ONE_TIME})?(?![\\d:])`,
-  "gi",
-);
+const TIMES = new RegExp(`(?<![\\d.:])${ONE_TIME}(?:\\s*(?:-|–|—|to|bis|until)\\s*${ONE_TIME})?(?![\\d:])`, "gi");
 
 function clock(hourText: string, minuteText: string | undefined, suffix: string | undefined): string | null {
   let hour = Number(hourText);
@@ -233,7 +309,12 @@ const unique = (values: string[]) => [...new Set(values)];
 export function extractEvent(notes: string, today: string = berlinToday()): Extraction {
   const lines = readLines(notes);
   const facts: Extraction["facts"] = {
-    title: null, date: null, startTime: null, endTime: null, place: null, link: null,
+    title: null,
+    date: null,
+    startTime: null,
+    endTime: null,
+    place: null,
+    link: null,
   };
   const issues: Issue[] = [];
   const flag = (fact: FactName, kind: Flag, message: string) => issues.push({ fact, flag: kind, message });
@@ -246,10 +327,16 @@ export function extractEvent(notes: string, today: string = berlinToday()): Extr
   const titles = unique(labelled("title"));
   const first = lines[0];
   if (titles.length === 1 && titles[0].length <= 120) facts.title = titles[0];
-  else if (titles.length > 0) flag("title", "unclear", "More than one title, or a title that is too long. Write the title.");
+  else if (titles.length > 0)
+    flag("title", "unclear", "More than one title, or a title that is too long. Write the title.");
   else if (
-    first && !first.label && first.text.length <= 120 && !GREETING.test(first.text) &&
-    takeDates(first.text).found.length === 0 && takeTimes(first.text).length === 0 && !first.text.match(URL_PATTERN)
+    first &&
+    !first.label &&
+    first.text.length <= 120 &&
+    !GREETING.test(first.text) &&
+    takeDates(first.text).found.length === 0 &&
+    takeTimes(first.text).length === 0 &&
+    !first.text.match(URL_PATTERN)
   ) {
     facts.title = first.text.replace(/[:.,]+$/, "");
     flag("title", "unclear", "Taken from the first line. Check it.");
@@ -267,7 +354,12 @@ export function extractEvent(notes: string, today: string = berlinToday()): Extr
   const searched = timeLines.length > 0 ? timeLines : [...free, ...labelled("date")];
   const times = searched.flatMap(takeTimes);
   const starts = unique(times.map((t) => t.start));
-  const ends = unique([...times.flatMap((t) => (t.end ? [t.end] : [])), ...labelled("end").flatMap(takeTimes).map((t) => t.start)]);
+  const ends = unique([
+    ...times.flatMap((t) => (t.end ? [t.end] : [])),
+    ...labelled("end")
+      .flatMap(takeTimes)
+      .map((t) => t.start),
+  ]);
   if (starts.length > 1) {
     flag("startTime", "unclear", `Several times: ${starts.join(" and ")}. Choose the start time.`);
   } else if (starts.length === 1) {

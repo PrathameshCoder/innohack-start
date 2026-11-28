@@ -31,8 +31,7 @@ type Loose = Record<string, unknown>;
 const isObject = (value: unknown): value is Loose => typeof value === "object" && value !== null;
 const hasStrings = (value: unknown, keys: string[]) =>
   isObject(value) && keys.every((key) => typeof value[key] === "string");
-const isList = (value: unknown, test: (item: unknown) => boolean) =>
-  Array.isArray(value) && value.every(test);
+const isList = (value: unknown, test: (item: unknown) => boolean) => Array.isArray(value) && value.every(test);
 // Data saved by an earlier version of the app does not have these fields.
 const isOptionalString = (value: unknown) => value === undefined || value === null || typeof value === "string";
 

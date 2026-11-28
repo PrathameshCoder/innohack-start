@@ -45,25 +45,33 @@ export function helperCheck(tools = {}) {
       expect(`${label}: ${fact} should be ${want}, the helper says ${facts[fact]}`, facts[fact] === want);
     }
     const flags = issues.map((i) => `${i.fact}:${i.flag}`).join(",");
-    expect(`${label}: flags should be "${sample.expected?.flags}", the helper says "${flags}"`,
-      flags === sample.expected?.flags);
+    expect(
+      `${label}: flags should be "${sample.expected?.flags}", the helper says "${flags}"`,
+      flags === sample.expected?.flags,
+    );
     // Never invented: text facts are copied from the notes, letter for letter.
     for (const fact of ["title", "place", "link"]) {
       expect(`${label}: the ${fact} must come from the notes`, !facts[fact] || sample.notes.includes(facts[fact]));
     }
     // Every needed fact that is empty is flagged, so nothing goes missing silently.
     for (const fact of ["title", "date", "startTime", "place"]) {
-      expect(`${label}: the empty ${fact} must be flagged`,
-        facts[fact] !== null || issues.some((i) => i.fact === fact && i.flag !== "optional"));
+      expect(
+        `${label}: the empty ${fact} must be flagged`,
+        facts[fact] !== null || issues.some((i) => i.fact === fact && i.flag !== "optional"),
+      );
     }
   }
 
   // The messages say the facts they were given: all of them, and no others.
   const complete = samples.map((s) => s.expected).filter((f) => f.title && f.date && f.startTime && f.place);
   expect("there should be complete samples to write messages from", complete.length >= 3);
-  expect("there should be complete samples with and without a link and an end time",
-    complete.some((f) => f.link) && complete.some((f) => !f.link) &&
-    complete.some((f) => f.endTime) && complete.some((f) => !f.endTime));
+  expect(
+    "there should be complete samples with and without a link and an end time",
+    complete.some((f) => f.link) &&
+      complete.some((f) => !f.link) &&
+      complete.some((f) => f.endTime) &&
+      complete.some((f) => !f.endTime),
+  );
   for (const facts of complete) {
     const messages = write(facts);
     const texts = {
@@ -84,10 +92,15 @@ export function helperCheck(tools = {}) {
         expect(`${label} should hold the ${fact} "${value}"`, text.includes(value));
       }
       const times = new Set(text.match(/\b\d{2}:\d{2}\b/g) ?? []);
-      expect(`${label} must not hold another time`,
-        [...times].every((t) => t === facts.startTime || t === facts.endTime));
+      expect(
+        `${label} must not hold another time`,
+        [...times].every((t) => t === facts.startTime || t === facts.endTime),
+      );
       const links = text.match(/https?:\/\/\S+/g) ?? [];
-      expect(`${label} must not hold another link`, links.every((l) => l === facts.link));
+      expect(
+        `${label} must not hold another link`,
+        links.every((l) => l === facts.link),
+      );
       expect(`${label} must not hold empty values`, !/\b(undefined|null|NaN)\b/.test(text));
     }
   }

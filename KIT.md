@@ -8,14 +8,14 @@ You need a GitHub account. You do not need to install anything for steps 1 to 5.
 
 ## What is in the box
 
-| Part | Where | What it does |
-| --- | --- | --- |
-| The helper | `site/` | A quote calculator for a painting business. `site/quote.js` holds the rules. |
-| The real cases | `cases/cases.json` | Jobs with the answer the owner confirmed. |
-| The checks | `checks/` | Run every case, scan the site for filler and leftovers, catch a changed answer, and test themselves. |
-| The pipeline | `.github/workflows/pipeline.yml` | Runs the checks on every change. Deploys only when they pass. |
-| The hook | `.claude/settings.json` | Makes Claude Code run the checks after every edit and before it says "done". |
-| The rules | `CLAUDE.md` | What Claude must and must not do in this project. |
+| Part           | Where                            | What it does                                                                                         |
+| -------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| The helper     | `site/`                          | A quote calculator for a painting business. `site/quote.js` holds the rules.                         |
+| The real cases | `cases/cases.json`               | Jobs with the answer the owner confirmed.                                                            |
+| The checks     | `checks/`                        | Run every case, scan the site for filler and leftovers, catch a changed answer, and test themselves. |
+| The pipeline   | `.github/workflows/pipeline.yml` | Runs the checks on every change. Deploys only when they pass.                                        |
+| The hook       | `.claude/settings.json`          | Makes Claude Code run the checks after every edit and before it says "done".                         |
+| The rules      | `CLAUDE.md`                      | What Claude must and must not do in this project.                                                    |
 
 ## Step 1: make it yours (2 minutes)
 
@@ -104,7 +104,10 @@ node checks/all.mjs
      { "name": "Standard job: living room, two coats, nearby", "agreedBy": "Our team: sample case, not our business" },
      { "name": "Small job: the minimum order applies", "agreedBy": "Our team: sample case, not our business" },
      { "name": "Far away: travel is charged beyond 10 km", "agreedBy": "Our team: sample case, not our business" },
-     { "name": "Exactly at the free travel limit: no travel charge", "agreedBy": "Our team: sample case, not our business" }
+     {
+       "name": "Exactly at the free travel limit: no travel charge",
+       "agreedBy": "Our team: sample case, not our business"
+     }
    ]
    ```
 
@@ -113,12 +116,12 @@ node checks/all.mjs
 
 ## What the checks refuse
 
-| Line in the output | What it means | What to do |
-| --- | --- | --- |
-| `WRONG` | A case gives a different answer from the one the business confirmed. | Fix the helper, not the case. |
-| `MOVED` | A confirmed answer changed with no new confirmation, or a case vanished. | Put it back, or say who confirmed the change. |
-| `SLOP` | Filler or an unfinished marker is on a page a customer sees. | Finish the text or remove it. |
-| `BROKEN` | A check was weakened or crashed. | Repair the check. A check that cannot fail proves nothing. |
+| Line in the output | What it means                                                            | What to do                                                 |
+| ------------------ | ------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| `WRONG`            | A case gives a different answer from the one the business confirmed.     | Fix the helper, not the case.                              |
+| `MOVED`            | A confirmed answer changed with no new confirmation, or a case vanished. | Put it back, or say who confirmed the change.              |
+| `SLOP`             | Filler or an unfinished marker is on a page a customer sees.             | Finish the text or remove it.                              |
+| `BROKEN`           | A check was weakened or crashed.                                         | Repair the check. A check that cannot fail proves nothing. |
 
 ## When something goes wrong
 

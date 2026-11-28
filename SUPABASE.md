@@ -89,10 +89,10 @@ To go back to the local demo, delete the two variables and run the pipeline agai
 
 ## When something goes wrong
 
-| What you see | What to do |
-| --- | --- |
-| "The database is not set up yet" | Run `supabase/schema.sql` (step 2). |
-| "Email not confirmed" | Step 3, then delete that user under **Authentication**, **Users**, and sign up again. |
-| "Invalid login credentials" | Wrong email or password, or the account does not exist yet. |
+| What you see                              | What to do                                                                                      |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| "The database is not set up yet"          | Run `supabase/schema.sql` (step 2).                                                             |
+| "Email not confirmed"                     | Step 3, then delete that user under **Authentication**, **Users**, and sign up again.           |
+| "Invalid login credentials"               | Wrong email or password, or the account does not exist yet.                                     |
 | Still the demo accounts on the login page | Both values must be filled in. Restart `npm run dev`; for the live site run the pipeline again. |
-| "The server cannot be reached" | Check the Project URL, and that the project is not paused. |
+| "The server cannot be reached"            | Check the Project URL, and that the project is not paused.                                      |

@@ -71,7 +71,10 @@ export function demoCheck(make = createStore) {
     return { ...tab, removeItem: (key) => tab.saved.delete(key) };
   };
   const firstTab = session();
-  const demo = createDemoBackend(() => kept, () => firstTab);
+  const demo = createDemoBackend(
+    () => kept,
+    () => firstTab,
+  );
   const role = (backend) => {
     const state = backend.getState();
     return state.status === "ready"
@@ -97,15 +100,35 @@ export function demoCheck(make = createStore) {
     "there should be one demo login for each role",
     DEMO_ACCOUNTS.map((a) => a.label).join() === "Admin,Member,Participant",
   );
-  expect("demo logins must use the reserved .invalid domain", DEMO_ACCOUNTS.every((a) => a.email.endsWith(".invalid")));
+  expect(
+    "demo logins must use the reserved .invalid domain",
+    DEMO_ACCOUNTS.every((a) => a.email.endsWith(".invalid")),
+  );
   login(demo, 0);
-  expect("a login should survive reloading the tab", role(createDemoBackend(() => kept, () => firstTab)) === "admin");
+  expect(
+    "a login should survive reloading the tab",
+    role(
+      createDemoBackend(
+        () => kept,
+        () => firstTab,
+      ),
+    ) === "admin",
+  );
   const secondTab = session();
-  const other = createDemoBackend(() => kept, () => secondTab);
+  const other = createDemoBackend(
+    () => kept,
+    () => secondTab,
+  );
   login(other, 2);
   expect(
     "two tabs should keep two different logins",
-    role(other) === "participant" && role(createDemoBackend(() => kept, () => firstTab)) === "admin",
+    role(other) === "participant" &&
+      role(
+        createDemoBackend(
+          () => kept,
+          () => firstTab,
+        ),
+      ) === "admin",
   );
   other.setEnrolled("e-sprint", true).catch(ignore);
   const sprint = () => JSON.parse(kept.saved.get(STORAGE_KEY)).events.find((e) => e.id === "e-sprint");
@@ -122,7 +145,10 @@ export function demoCheck(make = createStore) {
   const before = savedPosts().length;
   const attempt = (input) => demo.createPost(input).catch(ignore);
   attempt({ kind: "question", title: "  Saved  ", body: "Message" });
-  expect("a new entry should be saved", savedPosts().some((p) => p.title === "Saved"));
+  expect(
+    "a new entry should be saved",
+    savedPosts().some((p) => p.title === "Saved"),
+  );
   attempt({ kind: "question", title: "   ", body: "Message" });
   attempt({ kind: "question", title: "Title", body: "x".repeat(LIMITS.body + 1) });
   for (const image of [
@@ -146,7 +172,10 @@ export function demoCheck(make = createStore) {
   // A full browser: the entry with the picture is refused, not silently lost.
   const full = memory();
   const fullTab = session();
-  const crowded = createDemoBackend(() => full, () => fullTab);
+  const crowded = createDemoBackend(
+    () => full,
+    () => fullTab,
+  );
   login(crowded, 0);
   const count = crowded.getState().data?.posts.length;
   full.setItem = () => {
@@ -159,8 +188,14 @@ export function demoCheck(make = createStore) {
   );
 
   const good = {
-    title: "Title", date: "2027-02-01", startTime: "18:00", endTime: "20:00",
-    place: "Place", link: "https://start-hub.invalid/x", description: "", visibility: "public",
+    title: "Title",
+    date: "2027-02-01",
+    startTime: "18:00",
+    endTime: "20:00",
+    place: "Place",
+    link: "https://start-hub.invalid/x",
+    description: "",
+    visibility: "public",
   };
   const rejects = (change) => {
     try {
@@ -191,7 +226,10 @@ export function demoCheck(make = createStore) {
   ];
   expect("sample data must hold no email addresses", !texts.some((t) => /[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(t)));
   expect("sample data must hold no phone numbers", !texts.some((t) => /\+?\d[\d ()/-]{6,}\d/.test(t)));
-  expect("every sample person must be marked as a sample", data.people.every((p) => p.name.endsWith(" Sample")));
+  expect(
+    "every sample person must be marked as a sample",
+    data.people.every((p) => p.name.endsWith(" Sample")),
+  );
   expect(
     "sample links must use the reserved .invalid domain",
     data.events.every((e) => e.link === null || new URL(e.link).hostname.endsWith(".invalid")),
