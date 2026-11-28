@@ -68,7 +68,7 @@ function Footer() {
       <p>
         Hackathon prototype. Not an official START Nuremberg service.{" "}
         {backend.mode === "demo"
-          ? "All people, events and posts are made-up sample data, saved only in this browser."
+          ? "All people, events and posts are made-up sample data, saved only in this browser. The demo login protects nothing."
           : "Test accounts only: what you write is saved in a shared test database. Use made-up details."}{" "}
         The role permissions are our assumption until START confirms them.
       </p>
@@ -112,7 +112,7 @@ function ConnectionError({ message }: { message: string }) {
           variant="outline"
           className="h-10"
           onClick={() => {
-            if (backend.mode === "online") backend.signOut().catch((error: Error) => toast.error(error.message));
+            backend.signOut().catch((error: Error) => toast.error(error.message));
           }}
         >
           Log out

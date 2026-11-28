@@ -22,14 +22,21 @@ No account, database or key is needed. The demo saves its data in your browser.
 
 ## Try it
 
-The menu holds the pages and controls. On a phone or a narrow window, open it with the
+The app opens on a login page with three demo accounts, one each for **Admin**, **Member**
+and **Participant**. Press **Log in** next to one of them. The details are made up, live in
+[`src/lib/core/demo-accounts.ts`](src/lib/core/demo-accounts.ts) and protect nothing.
+
+Each browser tab logs in separately, so two tabs can show two roles at once. The menu holds
+the pages, **Log out** and the theme switch. On a phone or a narrow window, open it with the
 button at the top left.
 
-1. Under **Demo: viewing as**, switch between Admin, Member and Participant.
-2. Open **Community** and press **Add post**. A participant can ask a question. Members and
-   admins can also write a post or an announcement.
-3. As an admin, open **Roles** and change what a sample person may do.
-4. Switch between the light and dark theme.
+1. As **Participant**, open **Events**, press **Show details**, then **Enrol me**. The count
+   goes up and a confirmation email is shown. It is simulated: nothing is sent.
+2. As **Member**, press **Add event**. You can edit the events you made, such as Founder
+   Breakfast, but not other people's.
+3. As **Admin**, edit or delete any event, and open **Roles** to change what a person may do.
+4. Open **Community** and press **Add post**. You can add a picture. A participant can only
+   ask a question.
 5. Press your name at the bottom of the menu to edit your profile.
 6. Press **Reset demo** to get the sample data back.
 
@@ -37,19 +44,22 @@ button at the top left.
 
 | Works | Not built yet |
 | --- | --- |
-| Role switcher and role permissions | Replying to posts |
-| Event list | Event details, creating and editing events, RSVP |
-| Community posts, questions and announcements | The event helper that drafts announcements |
-| Sidebar, light and dark theme, profile | Calendar link and `.ics` download |
-| Optional login with Supabase (see below) | |
+| Demo login and logout, role permissions | Replying to posts |
+| Event details, add and edit, delete (admin) | The event helper that drafts announcements |
+| Enrolling, with a count of who is going | Calendar link and `.ics` download |
+| Simulated confirmation email | Sending real email |
+| Community posts, questions, announcements, pictures | |
+| Sidebar, light and dark theme, profile | |
+| Optional real accounts with Supabase (see below) | |
 
-The role permissions are our assumption until START confirms them. The login version has
-been tested against a local stand-in, not yet against a real Supabase project.
+The role permissions are our assumption until START confirms them. The Supabase database
+rules are tested locally. The Supabase version has not been tried against a real Supabase
+project.
 
 ## Optional: real accounts
 
-With two Supabase settings in `.env.local`, the app asks people to log in or create an
-account instead of showing the role switcher. Follow [SUPABASE.md](SUPABASE.md). Use test
+With two Supabase settings in `.env.local`, the app uses real accounts instead of the
+demo logins. Follow [SUPABASE.md](SUPABASE.md). Use test
 addresses and made-up names.
 
 ## Before you push
@@ -74,8 +84,8 @@ Publishing also needs GitHub Pages switched on: **Settings**, **Pages**, **Sourc
 | --- | --- |
 | `the database rules check did not finish` | Run `npm ci`, then the checks again. |
 | An error about `.ts` files or an unsupported Node version | Install Node.js 22.18 or newer. |
-| A login screen instead of the demo | Empty the two lines in `.env.local`, then restart `npm run dev`. |
-| Old sample data | Press **Reset demo** in the menu. |
+| No demo accounts on the login page | Empty the two lines in `.env.local`, then restart `npm run dev`. |
+| Old sample data, or a member cannot edit any event | Log in and press **Reset demo** in the menu. |
 
 ## More
 

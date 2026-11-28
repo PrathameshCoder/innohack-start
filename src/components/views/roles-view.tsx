@@ -19,7 +19,7 @@ export function RolesView() {
     return (
       <EmptyState title="Only admins can manage roles">
         {backend.mode === "demo"
-          ? "Pick an admin under “Demo: viewing as” in the menu to open this page."
+          ? "Log out, then log in with the demo admin account."
           : "Ask an admin if you need more rights."}
       </EmptyState>
     );

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { EventCard, PostCard } from "@/components/cards";
+import { PostCard } from "@/components/cards";
+import { EventCard } from "@/components/events/event-card";
 import { EmptyState, Loading, PageHeading } from "@/components/states";
 import { currentPerson, visibleEvents, visiblePosts } from "@/lib/core/actions";
 import { berlinToday } from "@/lib/core/dates";
@@ -35,7 +36,7 @@ export function HomeView() {
         {upcoming.length === 0 ? (
           <EmptyState title="No upcoming events">There is nothing on the calendar for you right now.</EmptyState>
         ) : (
-          upcoming.map((event) => <EventCard key={event.id} event={event} />)
+          upcoming.map((event) => <EventCard key={event.id} event={event} data={data} />)
         )}
       </section>
 

@@ -11,6 +11,7 @@ import { slopScan } from "./slop-scan.mjs";
 import { permissionCheck } from "./permissions.mjs";
 import { demoCheck } from "./demo-data.mjs";
 import { secretCheck } from "./secrets.mjs";
+import { messageCheck } from "./messages.mjs";
 
 // The database rules run in a real Postgres, which takes a moment to start, so they
 // get their own process. A crash or a missing package counts as failed.
@@ -21,7 +22,8 @@ function databaseRules() {
   if (run.status === 0 && lines.length > 0) return { ok: true, lines };
   const why = run.error?.message ?? run.stderr?.split("\n").find((line) => /Error/.test(line)) ?? "";
   if (why || lines.length === 0) {
-    lines.push(`  BROKEN the database rules check did not finish. Run "npm install" first. ${why}`.trimEnd());
+    const short = why.slice(0, 300);
+    lines.push(`  BROKEN the database rules check did not finish. Run "npm install" first. ${short}`.trimEnd());
   }
   return { ok: false, lines };
 }
@@ -85,6 +87,14 @@ export function runAll() {
     lines.push(`Demo data: ${demo.passed} of ${demo.total} checks correct`);
     lines.push(...demo.problems.map((p) => `  WRONG  ${p}`));
     if (demo.problems.length > 0) ok = false;
+  }
+
+  const messages = safely("Messages", messageCheck, lines);
+  if (!messages) ok = false;
+  else {
+    lines.push(`Messages: ${messages.passed} of ${messages.total} facts match the event`);
+    lines.push(...messages.problems.map((p) => `  WRONG  ${p}`));
+    if (messages.problems.length > 0) ok = false;
   }
 
   const database = safely("Database rules", databaseRules, lines);

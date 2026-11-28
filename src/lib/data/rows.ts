@@ -13,18 +13,27 @@ export interface Rows {
     link: string | null;
     description: string;
     visibility: Visibility;
+    created_by: string | null;
   }[];
   rsvps: { event_id: string; user_id: string }[];
-  posts: { id: string; kind: PostKind; title: string; body: string; author_id: string; created_at: string }[];
+  posts: {
+    id: string;
+    kind: PostKind;
+    title: string;
+    body: string;
+    image: string | null;
+    author_id: string;
+    created_at: string;
+  }[];
   replies: { id: string; post_id: string; author_id: string; body: string; created_at: string }[];
 }
 
 // The columns the app reads. checks/database-rules.mjs reads the same ones.
 export const COLUMNS: Record<keyof Rows, string> = {
   profiles: "id, name, about, role",
-  events: "id, title, date, start_time, end_time, place, link, description, visibility",
+  events: "id, title, date, start_time, end_time, place, link, description, visibility, created_by",
   rsvps: "event_id, user_id",
-  posts: "id, kind, title, body, author_id, created_at",
+  posts: "id, kind, title, body, image, author_id, created_at",
   replies: "id, post_id, author_id, body, created_at",
 };
 
@@ -48,6 +57,7 @@ export function toAppData(userId: string, rows: Rows): AppData {
       link: e.link,
       description: e.description,
       visibility: e.visibility,
+      createdBy: e.created_by,
       rsvps: rows.rsvps.filter((r) => r.event_id === e.id).map((r) => r.user_id),
     })),
     posts: rows.posts.map((p) => ({
@@ -55,6 +65,7 @@ export function toAppData(userId: string, rows: Rows): AppData {
       kind: p.kind,
       title: p.title,
       body: p.body,
+      image: p.image,
       authorId: p.author_id,
       createdAt: stamp(p.created_at),
       replies: rows.replies

@@ -3,7 +3,17 @@
 // or corrects it, change this table and src/lib/core/permissions.ts together.
 import { fileURLToPath } from "node:url";
 import { ACTIONS, ROLES, can } from "../src/lib/core/permissions.ts";
-import { changeRole, createPost, updateProfile, viewAs, visibleEvents, visiblePosts } from "../src/lib/core/actions.ts";
+import {
+  changeRole,
+  createPost,
+  deleteEvent,
+  saveEvent,
+  setEnrolled,
+  updateProfile,
+  viewAs,
+  visibleEvents,
+  visiblePosts,
+} from "../src/lib/core/actions.ts";
 import { createSampleData } from "../src/lib/core/sample-data.ts";
 
 const Y = true;
@@ -20,8 +30,9 @@ const EXPECTED = [
   ["event.view", closed, Y, Y, N],
   ["event.rsvp", open, Y, Y, Y],
   ["event.rsvp", closed, Y, Y, N],
-  ["event.create", {}, Y, N, N],
-  ["event.edit", {}, Y, N, N],
+  ["event.create", {}, Y, Y, N],
+  ["event.edit", { own: false }, Y, N, N],
+  ["event.edit", { own: true }, Y, Y, N],
   ["event.delete", {}, Y, N, N],
   ["helper.use", {}, Y, N, N],
   ["post.view", post, Y, Y, N],
@@ -51,6 +62,7 @@ export function permissionCheck(rules = {}) {
   const allowed = rules.can ?? can;
   const assign = rules.changeRole ?? changeRole;
   const write = rules.createPost ?? createPost;
+  const save = rules.saveEvent ?? saveEvent;
   const problems = [];
   let total = 0;
   let passed = 0;
@@ -102,6 +114,75 @@ export function permissionCheck(rules = {}) {
   expect(
     "a participant's community list must hold questions and announcements only",
     visiblePosts(participant).length > 0 && visiblePosts(participant).every((p) => p.kind !== "post"),
+  );
+
+  // Events: who may make, change, remove and join them.
+  const draft = {
+    title: "New title", date: "2027-02-01", startTime: "18:00", endTime: null,
+    place: "Sample Room C", link: null, description: "", visibility: "public",
+  };
+  const attempt = (change) => {
+    try {
+      return change();
+    } catch {
+      return null;
+    }
+  };
+  const event = (data, id) => data?.events.find((e) => e.id === id);
+  for (const [id, who, may] of [["p-alex", "an admin", Y], ["p-mika", "a member", Y], ["p-toni", "a participant", N]]) {
+    const made = event(attempt(() => save(as(id), null, draft, "new")), "new");
+    expect(
+      `${who} ${may ? "should be able" : "must not be able"} to create an event`,
+      may ? made?.createdBy === id && made.rsvps.length === 0 : !made,
+    );
+  }
+  // e-breakfast was made by the member Mika, e-pitch by someone else.
+  for (const [id, who, target, may] of [
+    ["p-alex", "an admin", "e-breakfast", Y],
+    ["p-alex", "an admin", "e-pitch", Y],
+    ["p-mika", "the member who made it", "e-breakfast", Y],
+    ["p-mika", "a member who did not make it", "e-pitch", N],
+    ["p-kim", "another member", "e-breakfast", N],
+    ["p-toni", "a participant", "e-breakfast", N],
+  ]) {
+    const before = event(createSampleData(), target);
+    const after = event(attempt(() => save(as(id), target, draft, "unused")), target);
+    expect(
+      `${who} ${may ? "should be able" : "must not be able"} to edit ${target}`,
+      may ? after?.title === "New title" : after?.title !== "New title",
+    );
+    if (may) {
+      expect(
+        `editing ${target} as ${who} must keep who made it and who is going`,
+        after?.createdBy === before.createdBy && after.rsvps.join() === before.rsvps.join(),
+      );
+    }
+  }
+  expect("a member must not delete even their own event", refused(() => deleteEvent(as("p-mika"), "e-breakfast")));
+  expect("a participant must not delete an event", refused(() => deleteEvent(as("p-toni"), "e-breakfast")));
+  const removed = attempt(() => deleteEvent(as("p-alex"), "e-breakfast"));
+  expect("an admin should be able to delete an event", removed !== null && !event(removed, "e-breakfast"));
+
+  const today = "2026-11-28";
+  const going = (data, id) => event(data, id)?.rsvps.join();
+  const joined = attempt(() => setEnrolled(as("p-toni"), "e-breakfast", true, today));
+  expect("a participant should be able to enrol", going(joined, "e-breakfast") === "p-mika,p-toni");
+  expect(
+    "enrolling twice must count once",
+    joined !== null && going(setEnrolled(joined, "e-breakfast", true, today), "e-breakfast") === "p-mika,p-toni",
+  );
+  expect(
+    "withdrawing must remove only yourself",
+    joined !== null && going(setEnrolled(joined, "e-breakfast", false, today), "e-breakfast") === "p-mika",
+  );
+  expect(
+    "a participant must not enrol for a members event",
+    refused(() => setEnrolled(as("p-toni"), "e-planning", true, today)),
+  );
+  expect("nobody should enrol for a past event", refused(() => setEnrolled(as("p-alex"), "e-welcome", true, today)));
+  expect(
+    "enrolling on the day itself should work",
+    !refused(() => setEnrolled(as("p-toni"), "e-breakfast", true, "2026-12-05")),
   );
 
   // Who may write what, when the data changes.

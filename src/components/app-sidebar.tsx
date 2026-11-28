@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   CalendarDaysIcon,
   HouseIcon,
@@ -15,14 +15,12 @@ import {
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
-import { SELECT_CLASS } from "@/components/form";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -77,6 +75,7 @@ interface Props {
 export function AppSidebar({ data, onEditProfile, onReset }: Props) {
   const pathname = usePathname().replace(/(.)\/$/, "$1");
   const { setOpenMobile } = useSidebar();
+  const router = useRouter();
   const toggleTheme = useToggleTheme();
   const viewer = data ? currentPerson(data) : null;
   const items = NAV.filter((item) => !item.needs || (viewer && can(viewer.role, item.needs)));
@@ -120,30 +119,6 @@ export function AppSidebar({ data, onEditProfile, onReset }: Props) {
             </nav>
           </SidebarGroupContent>
         </SidebarGroup>
-
-        {backend.mode === "demo" && data ? (
-          <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-            <SidebarGroupLabel asChild>
-              <label htmlFor="viewing-as">Demo: viewing as</label>
-            </SidebarGroupLabel>
-            <SidebarGroupContent className="px-2">
-              <select
-                id="viewing-as"
-                className={SELECT_CLASS}
-                value={data.currentPersonId}
-                onChange={(event) => {
-                  if (backend.mode === "demo") backend.viewAs(event.target.value);
-                }}
-              >
-                {data.people.map((person) => (
-                  <option key={person.id} value={person.id}>
-                    {ROLE_LABELS[person.role]}: {person.name}
-                  </option>
-                ))}
-              </select>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        ) : null}
       </SidebarContent>
 
       <SidebarFooter>
@@ -161,22 +136,24 @@ export function AppSidebar({ data, onEditProfile, onReset }: Props) {
               <ThemeLabel />
             </SidebarMenuButton>
           </SidebarMenuItem>
-          {backend.mode === "online" ? (
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                tooltip="Log out"
-                className="h-10 md:h-9"
-                onClick={() => {
-                  if (backend.mode !== "online") return;
-                  setOpenMobile(false);
-                  backend.signOut().catch((error: Error) => toast.error(error.message));
-                }}
-              >
-                <LogOutIcon aria-hidden />
-                <span>Log out</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ) : null}
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              tooltip="Log out"
+              className="h-10 md:h-9"
+              disabled={!data}
+              onClick={() => {
+                setOpenMobile(false);
+                backend.signOut().then(
+                  // The next person starts on the home page.
+                  () => router.push("/"),
+                  (error: Error) => toast.error(error.message),
+                );
+              }}
+            >
+              <LogOutIcon aria-hidden />
+              <span>Log out</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
         </SidebarMenu>
         <SidebarSeparator className="mx-0" />
         <SidebarMenu>

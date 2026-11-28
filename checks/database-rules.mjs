@@ -41,6 +41,8 @@ const EVENT = {
   public: "00000000-0000-4000-8000-000000000001",
   members: "00000000-0000-4000-8000-000000000003",
 };
+// One event made by each role, to test "only your own".
+const OWN = Object.fromEntries(ROLES.map((role, i) => [role, `30000000-0000-4000-8000-00000000000${i + 1}`]));
 const POST = Object.fromEntries(
   POST_KINDS.map((kind, i) => [kind, `20000000-0000-4000-8000-00000000000${i + 1}`]),
 );
@@ -79,6 +81,13 @@ export async function databaseCheck(schema = read("schema.sql")) {
 
     await db.exec(read("sample-events.sql"));
     await db.exec(read("sample-events.sql"));
+    for (const role of ROLES) {
+      await db.query(
+        "insert into public.events (id, title, date, start_time, place, visibility, created_by) values ($1, 't', '2027-03-01', '18:00', 'p', 'public', $2)",
+        [OWN[role], USER[role]],
+      );
+    }
+    await db.query("insert into public.rsvps (event_id, user_id) values ($1, $2)", [EVENT.public, USER.other]);
     for (const kind of POST_KINDS) {
       await db.query("insert into public.posts (id, kind, title, body, author_id) values ($1, $2, 't', 'b', $3)", [
         POST[kind],
@@ -129,10 +138,30 @@ export async function databaseCheck(schema = read("schema.sql")) {
       }
       await same("create an event", can(role, "event.create"),
         "insert into public.events (title, date, start_time, place) values ('t', '2027-02-01', '18:00', 'p')");
-      await same("edit an event", can(role, "event.edit"),
+      await same("edit someone else's event", can(role, "event.edit", { own: false }),
         "update public.events set title = 'x' where id = $1", [EVENT.public]);
+      await same("edit an event they made", can(role, "event.edit", { own: true }),
+        "update public.events set title = 'x' where id = $1", [OWN[role]]);
       await same("delete an event", can(role, "event.delete"),
         "delete from public.events where id = $1", [EVENT.public]);
+      await same("delete an event they made", can(role, "event.delete"),
+        "delete from public.events where id = $1", [OWN[role]]);
+      await same("withdraw their own RSVP", true,
+        "with mine as (insert into public.rsvps (event_id) values ($1) returning 1) select * from mine", [OWN[role]]);
+      expect(
+        `database: ${role} must not create an event in someone else's name`,
+        !(await tries(me,
+          "insert into public.events (title, date, start_time, place, created_by) values ('t', '2027-02-01', '18:00', 'p', $1)",
+          [USER.other])),
+      );
+      expect(
+        `database: ${role} must not hand an event to someone else`,
+        !(await tries(me, "update public.events set created_by = $1 where id = $2", [USER.other, OWN[role]])),
+      );
+      expect(
+        `database: ${role} must not remove someone else's RSVP`,
+        !(await tries(me, "delete from public.rsvps where user_id = $1", [USER.other])),
+      );
 
       for (const kind of POST_KINDS) {
         await same(`read a ${kind}`, can(role, "post.view", { kind }),
@@ -225,6 +254,10 @@ export async function databaseCheck(schema = read("schema.sql")) {
     expect("database: the app should be able to read what the database returns", isAppData(app));
     const breakfast = app.events.find((e) => e.id === EVENT.public);
     expect(
+      "database: the app should learn who made an event",
+      app.events.find((e) => e.id === OWN.member)?.createdBy === USER.member,
+    );
+    expect(
       "database: an event should keep its date and Berlin wall-clock times",
       breakfast?.date === "2026-12-05" && breakfast.startTime === "09:30" && breakfast.endTime === "11:00",
     );
@@ -232,6 +265,21 @@ export async function databaseCheck(schema = read("schema.sql")) {
       "database: replies should arrive with their post",
       app.posts.length === POST_KINDS.length && app.posts.every((p) => p.replies.length === 1),
     );
+
+    const picture = "insert into public.posts (kind, title, body, image) values ('question', 't', 'b', $1)";
+    const jpeg = "data:image/jpeg;base64,";
+    expect("database: a small picture should be accepted", await tries(USER.member, picture, [`${jpeg}AAAA`]));
+    for (const [label, value] of [
+      ["a web address", "https://start-hub.invalid/a.jpg"],
+      ["code instead of a picture", "javascript:alert(1)"],
+      ["an SVG picture", "data:image/svg+xml;base64,AAAA"],
+      ["a picture over the limit", jpeg + "A".repeat(LIMITS.image)],
+    ]) {
+      expect(`database: ${label} must be refused as a picture`, !(await tries(USER.member, picture, [value])));
+    }
+    expect("database: an event must not end before it starts",
+      !(await tries(USER.admin,
+        "insert into public.events (title, date, start_time, end_time, place) values ('t', '2027-02-01', '18:00', '17:00', 'p')")));
 
     const open = await db.query(
       "select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity",

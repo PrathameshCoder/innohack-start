@@ -11,7 +11,7 @@ The mode is chosen when the app is built.
 | | Local demo (default) | With Supabase |
 | --- | --- | --- |
 | Turned on by | nothing | two values in `.env.local`, see [SUPABASE.md](SUPABASE.md) |
-| Login | none; a role switcher | log in and create account |
+| Login | three made-up accounts, one per role | log in and create account |
 | Data | sample data in localStorage, **Reset demo** | shared Supabase database |
 | Who enforces the roles | the app only | the database rules |
 
@@ -38,6 +38,7 @@ node checks/build-output.mjs
 | Check | What it proves |
 | --- | --- |
 | Self-test | Each check below can still fail. |
+| Messages | The confirmation email carries the event's own title, date, time, place and link. |
 | Real cases | The kit's four painting cases, still running until START cases replace them. |
 | Confirmed answers | No confirmed answer changed without a new confirmation. |
 | Role permissions | The app lets each role do exactly what the table says. **Our assumption, not confirmed by START.** |
@@ -52,8 +53,10 @@ node checks/build-output.mjs
 | | Admin | Member | Participant |
 | --- | --- | --- | --- |
 | See events | all | all | public only |
-| RSVP | yes | yes | public events |
-| Create, edit, delete events | yes | no | no |
+| Enrol | yes | yes | public events |
+| Create events | yes | yes | no |
+| Edit events | all | only their own | no |
+| Delete events | yes | no | no |
 | Read announcements and questions | yes | yes | yes |
 | Read posts | yes | yes | no |
 | Ask a question | yes | yes | yes |
@@ -61,7 +64,20 @@ node checks/build-output.mjs
 | Edit, delete posts | yes | no | no |
 | Manage roles | yes (one admin must remain) | no | no |
 
-In the local demo the role switcher is a demo tool. It is not a login and protects nothing.
+In the local demo the login is for showing the roles. The accounts are in
+`src/lib/core/demo-accounts.ts`, ship inside the app and protect nothing.
+
+## Confirmation emails
+
+After enrolling, the app shows the email a person would get, labelled as simulated. Nothing
+is sent. Real email needs a server-side function and a mail service with a secret key,
+which a static site cannot hold.
+
+## Pictures
+
+A chosen picture is shrunk in the browser and saved inside the post. Redrawing it drops
+hidden details such as the place it was taken. In the demo, a full browser storage refuses
+the post instead of losing it.
 
 ## Where things are
 

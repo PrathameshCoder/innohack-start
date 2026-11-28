@@ -29,9 +29,10 @@ export type Action = (typeof ACTIONS)[number];
 export interface Subject {
   visibility?: Visibility;
   kind?: PostKind;
+  own?: boolean; // true when the person made it themselves
 }
 
-type Rule = "always" | "publicEvents" | "openPosts";
+type Rule = "always" | "publicEvents" | "openPosts" | "ownThings";
 
 const RULES: Record<Role, Partial<Record<Action, Rule>>> = {
   admin: {
@@ -53,6 +54,8 @@ const RULES: Record<Role, Partial<Record<Action, Rule>>> = {
   member: {
     "event.view": "always",
     "event.rsvp": "always",
+    "event.create": "always",
+    "event.edit": "ownThings",
     "post.view": "always",
     "post.create": "always",
     "question.create": "always",
@@ -74,7 +77,13 @@ export function can(role: Role, action: Action, subject: Subject = {}): boolean 
   if (rule === "publicEvents") return subject.visibility === "public";
   // Questions and announcements are meant for everyone.
   if (rule === "openPosts") return subject.kind === "question" || subject.kind === "announcement";
+  if (rule === "ownThings") return subject.own === true;
   return false;
+}
+
+// Admins edit every event; a member edits only the ones they made.
+export function canEditEvent(person: { id: string; role: Role }, event: { createdBy?: string | null }): boolean {
+  return can(person.role, "event.edit", { own: event.createdBy === person.id });
 }
 
 const CREATE_ACTION: Record<PostKind, Action> = {
@@ -101,6 +110,6 @@ export const ROLE_LABELS: Record<Role, string> = {
 
 export const ROLE_SUMMARIES: Record<Role, string> = {
   admin: "Manages roles. Creates, edits and deletes events and posts.",
-  member: "Sees all events, RSVPs, and writes posts, questions, announcements and replies.",
-  participant: "Sees public events, RSVPs and asks questions.",
+  member: "Sees all events, creates events and edits their own, enrols, and writes in the community.",
+  participant: "Sees public events, enrols and asks questions.",
 };

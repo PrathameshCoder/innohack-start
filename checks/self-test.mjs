@@ -8,6 +8,8 @@ import { permissionCheck } from "./permissions.mjs";
 import { demoCheck } from "./demo-data.mjs";
 import { buildCheck } from "./build-output.mjs";
 import { findSecretKeys } from "./secrets.mjs";
+import { messageCheck } from "./messages.mjs";
+import { confirmationEmail } from "../src/lib/core/email.ts";
 import { createStore } from "../src/lib/data/store.ts";
 
 export function selfTest() {
@@ -43,6 +45,22 @@ export function selfTest() {
   });
   if (permissionCheck({ createPost: anyoneWrites }).problems.length === 0) {
     problems.push("letting anyone publish anything still passed. The permission check has been weakened.");
+  }
+  const anyoneEdits = (data, id, input, newId) => ({
+    ...data,
+    events: id
+      ? data.events.map((e) => (e.id === id ? { ...e, ...input } : e))
+      : [...data.events, { ...input, id: newId, rsvps: [], createdBy: data.currentPersonId }],
+  });
+  if (permissionCheck({ saveEvent: anyoneEdits }).problems.length === 0) {
+    problems.push("letting anyone edit any event still passed. The permission check has been weakened.");
+  }
+  const forgetsThePlace = (event, name, to) => {
+    const email = confirmationEmail(event, name, to);
+    return { ...email, body: email.body.replace(event.place, "") };
+  };
+  if (messageCheck(forgetsThePlace).problems.length === 0) {
+    problems.push("an email without the place still passed. The messages check has been weakened.");
   }
   // Built from parts, so this file does not itself look like it holds a key.
   const madeUpKey = ["sb", "secret", "madeUpForThisTest123"].join("_");

@@ -26,6 +26,7 @@ export function createSampleData(): AppData {
         description: "An evening for newcomers to meet the community.",
         visibility: "public",
         rsvps: ["p-mika", "p-toni"],
+        createdBy: "p-alex",
       },
       {
         id: "e-breakfast",
@@ -38,6 +39,7 @@ export function createSampleData(): AppData {
         description: "Coffee, short introductions and open conversation.",
         visibility: "public",
         rsvps: ["p-mika"],
+        createdBy: "p-mika",
       },
       {
         id: "e-pitch",
@@ -50,6 +52,7 @@ export function createSampleData(): AppData {
         description: "Practise a three-minute pitch and collect feedback.",
         visibility: "public",
         rsvps: ["p-kim", "p-robin"],
+        createdBy: "p-kim",
       },
       {
         id: "e-planning",
@@ -62,6 +65,7 @@ export function createSampleData(): AppData {
         description: "Members plan the next semester.",
         visibility: "members",
         rsvps: [],
+        createdBy: "p-alex",
       },
       {
         id: "e-sprint",
@@ -74,6 +78,7 @@ export function createSampleData(): AppData {
         description: "One day from a first idea to a first test.",
         visibility: "public",
         rsvps: [],
+        createdBy: "p-alex",
       },
     ],
     posts: [

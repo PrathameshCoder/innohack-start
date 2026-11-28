@@ -23,7 +23,8 @@ export interface EventItem {
   link: string | null;
   description: string;
   visibility: Visibility;
-  rsvps: string[]; // person ids
+  rsvps: string[]; // ids of the people who are going
+  createdBy?: string | null; // person id of whoever made the event
 }
 
 export interface Reply {
@@ -40,6 +41,7 @@ export interface Post {
   body: string;
   authorId: string;
   createdAt: string; // ISO timestamp
+  image?: string | null; // a small picture as a data: address
   replies: Reply[];
 }
 

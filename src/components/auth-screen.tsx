@@ -1,16 +1,55 @@
 "use client";
 
-// Log in and create account. Shown only when the app is built with Supabase settings.
+// Log in. In the demo there are three made-up accounts, one per role. With
+// Supabase settings, people can also create their own account.
 import { useState } from "react";
 import { Field, FormError, useSubmit } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { DEMO_ACCOUNTS } from "@/lib/core/demo-accounts";
 import { LIMITS } from "@/lib/core/validation";
 import { backend } from "@/lib/data/use-app";
 
 const MIN_PASSWORD = 8;
 type Mode = "login" | "create";
+
+function DemoAccounts() {
+  const [problem, setProblem] = useState("");
+  return (
+    <section className="space-y-2" aria-labelledby="demo-accounts">
+      <h2 id="demo-accounts" className="font-semibold">
+        Demo accounts
+      </h2>
+      <ul className="space-y-2">
+        {DEMO_ACCOUNTS.map((account) => (
+          <li key={account.email} className="flex items-center justify-between gap-3 rounded-lg border p-3">
+            <div className="min-w-0 text-xs text-muted-foreground">
+              <p className="text-sm font-medium text-foreground">{account.label}</p>
+              <p className="break-all">{account.email}</p>
+              <p className="break-all">{account.password}</p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-10 shrink-0"
+              aria-label={`Log in as ${account.label}`}
+              onClick={() => {
+                backend.signIn(account.email, account.password).catch((e: Error) => setProblem(e.message));
+              }}
+            >
+              Log in
+            </Button>
+          </li>
+        ))}
+      </ul>
+      <FormError message={problem} />
+      <p className="text-xs text-muted-foreground">
+        These made-up logins are for showing each role. They protect nothing.
+      </p>
+    </section>
+  );
+}
 
 export function AuthScreen() {
   const [mode, setMode] = useState<Mode>("login");
@@ -18,17 +57,19 @@ export function AuthScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [notice, setNotice] = useState("");
-  const creating = mode === "create";
+  const online = backend.mode === "online";
+  const creating = online && mode === "create";
 
   const { busy, error, setError, onSubmit } = useSubmit(async () => {
-    if (backend.mode !== "online") return;
     setNotice("");
-    if (!creating) {
+    if (creating && backend.mode === "online") {
+      if ((await backend.signUp(name, email, password)) === "confirm-email") {
+        setMode("login");
+        setPassword("");
+        setNotice("Check your email and confirm your account, then log in.");
+      }
+    } else {
       await backend.signIn(email, password);
-    } else if ((await backend.signUp(name, email, password)) === "confirm-email") {
-      setMode("login");
-      setPassword("");
-      setNotice("Check your email and confirm your account, then log in.");
     }
   });
 
@@ -43,24 +84,28 @@ export function AuthScreen() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">{creating ? "Create account" : "Log in"}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          This is a test app. Use a made-up name and a password you use nowhere else.
+          {online
+            ? "This is a test app. Use a made-up name and a password you use nowhere else."
+            : "Pick one of the demo accounts below, or type its details."}
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
-        {(["login", "create"] as const).map((option) => (
-          <Button
-            key={option}
-            type="button"
-            variant={mode === option ? "default" : "ghost"}
-            className="h-9"
-            aria-pressed={mode === option}
-            onClick={() => choose(option)}
-          >
-            {option === "login" ? "Log in" : "Create account"}
-          </Button>
-        ))}
-      </div>
+      {online ? (
+        <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
+          {(["login", "create"] as const).map((option) => (
+            <Button
+              key={option}
+              type="button"
+              variant={mode === option ? "default" : "ghost"}
+              className="h-9"
+              aria-pressed={mode === option}
+              onClick={() => choose(option)}
+            >
+              {option === "login" ? "Log in" : "Create account"}
+            </Button>
+          ))}
+        </div>
+      ) : null}
 
       {notice ? (
         <p role="status" className="rounded-lg border p-3 text-sm">
@@ -119,6 +164,7 @@ export function AuthScreen() {
           New accounts start as Participant. An admin can give you more rights.
         </p>
       ) : null}
+      {online ? null : <DemoAccounts />}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 # Set up Supabase (about 10 minutes)
 
-Without these settings the app runs as the local demo with a role switcher. With them it
-asks people to log in or create an account, and saves to a shared database.
+Without these settings the app runs as the local demo with three made-up logins. With them
+people log in or create their own account, and data is saved to a shared database.
 
 Menu names are from Supabase's documentation at the time of writing and may differ a
 little in the dashboard.
@@ -17,6 +17,7 @@ little in the dashboard.
 
 1. Open **SQL Editor**, then **New query**.
 2. Copy all of [`supabase/schema.sql`](supabase/schema.sql), paste it, press **Run**.
+   **Already set up?** Run the whole file again after updating the app. It is safe to repeat.
 3. Optional: do the same with [`supabase/sample-events.sql`](supabase/sample-events.sql)
    to have some made-up events.
 
@@ -93,5 +94,5 @@ To go back to the local demo, delete the two variables and run the pipeline agai
 | "The database is not set up yet" | Run `supabase/schema.sql` (step 2). |
 | "Email not confirmed" | Step 3, then delete that user under **Authentication**, **Users**, and sign up again. |
 | "Invalid login credentials" | Wrong email or password, or the account does not exist yet. |
-| Still the demo with a role switcher | Both values must be filled in. Restart `npm run dev`; for the live site run the pipeline again. |
+| Still the demo accounts on the login page | Both values must be filled in. Restart `npm run dev`; for the live site run the pipeline again. |
 | "The server cannot be reached" | Check the Project URL, and that the project is not paused. |

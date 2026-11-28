@@ -33,6 +33,8 @@ const hasStrings = (value: unknown, keys: string[]) =>
   isObject(value) && keys.every((key) => typeof value[key] === "string");
 const isList = (value: unknown, test: (item: unknown) => boolean) =>
   Array.isArray(value) && value.every(test);
+// Data saved by an earlier version of the app does not have these fields.
+const isOptionalString = (value: unknown) => value === undefined || value === null || typeof value === "string";
 
 export function isAppData(value: unknown): value is AppData {
   if (!isObject(value) || value.version !== 1) return false;
@@ -44,12 +46,14 @@ export function isAppData(value: unknown): value is AppData {
     value.events,
     (e) =>
       hasStrings(e, ["id", "title", "date", "startTime", "place", "description", "visibility"]) &&
+      isOptionalString((e as Loose).createdBy) &&
       isList((e as Loose).rsvps, (id) => typeof id === "string"),
   );
   const postsOk = isList(
     value.posts,
     (p) =>
       hasStrings(p, ["id", "kind", "title", "body", "authorId", "createdAt"]) &&
+      isOptionalString((p as Loose).image) &&
       isList((p as Loose).replies, (r) => hasStrings(r, ["id", "authorId", "body", "createdAt"])),
   );
   if (!peopleOk || !eventsOk || !postsOk) return false;
