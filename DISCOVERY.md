@@ -24,8 +24,20 @@ src/components/discover/, src/components/views/discover-view.tsx
 tools/sync-events.mjs
 ```
 
+Each part has one job and depends inwards, on interfaces where the outside world is
+involved:
+
+| Principle             | Where                                                                                                                           |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| One job per file      | One file per domain rule set, per source, per step of the sync, per part of the page                                            |
+| Open to extension     | A new filter is one rule in `application/filters.ts`; a new order one entry in `sorting.ts`                                     |
+| Interchangeable parts | Every source behaves the same behind `EventProvider`, also when it fails                                                        |
+| Small interfaces      | `EventProvider` and `Geocoder` have one method each                                                                             |
+| Depend on interfaces  | The sync and the city lookup do not know which services they talk to; `tools/sync-events.mjs` and `infrastructure/` choose them |
+
 To add a source, write an object with `id` and `fetchEvents()` (see
-`application/provider.ts`), add its name to `SOURCES` and list it in `tools/sync-events.mjs`.
+`application/provider.ts`), add its name to `SOURCES` and list it in
+`defaultProviders` in `infrastructure/providers.ts`.
 To stop using one, remove it from that list.
 
 ## Running it

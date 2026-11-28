@@ -1,7 +1,9 @@
 // Check: the rules behind "Discover Events": clean-up, categories, expiry,
 // duplicates, distance and the filters. The events here are made up for testing.
 import { fileURLToPath } from "node:url";
-import { EMPTY_QUERY, discover, page, places } from "../src/lib/discovery/application/discover.ts";
+import { EMPTY_QUERY, discover, page, places, resolveQuery } from "../src/lib/discovery/application/discover.ts";
+import { canReuse } from "../src/lib/discovery/application/schedule.ts";
+import { summaries } from "../src/lib/discovery/application/summaries.ts";
 import {
   classify,
   cleanDate,
@@ -211,6 +213,30 @@ export function discoveryCheck(tools = {}) {
     "places list cities with their position",
     found.find((p) => p.city === "Munich")?.point?.latitude === MUNICH.latitude &&
       found.find((p) => p.city === "Fürth")?.point === null,
+  );
+
+  // ---- searching around a chosen city
+  const around = resolveQuery({ ...EMPTY_QUERY, city: "Munich", country: "DE", radiusKm: 200 }, found);
+  expect(
+    "a distance around a city searches around it, not by name",
+    around.near?.latitude === MUNICH.latitude && around.city === null && around.country === null,
+  );
+  expect(
+    "a distance without any point is ignored",
+    resolveQuery({ ...EMPTY_QUERY, radiusKm: 50 }, found).radiusKm === null,
+  );
+
+  // ---- when to ask the sources again
+  const run = (state) => ({ generatedAt: "2026-11-28T09:00:00.000Z", sources: [{ state }], events: [] });
+  expect("a recent complete feed is reused", canReuse(run("ok"), new Date(NOW), false));
+  expect("an old feed is not", !canReuse(run("ok"), new Date("2026-11-28T15:00:00Z"), false));
+  expect("a feed with a failed source is not", !canReuse(run("failed"), new Date(NOW), false));
+  expect("insisting asks again", !canReuse(run("ok"), new Date(NOW), true));
+  expect("without a feed there is nothing to reuse", !canReuse(null, new Date(NOW), false));
+  const totals = summaries({ generatedAt: "", sources: [], events: EVENTS });
+  expect(
+    "the overviews count the events",
+    totals.stats.events === EVENTS.length && totals.sources.sources.length === 3 && totals.stats.byCountry.DE === 3,
   );
 
   // ---- wording

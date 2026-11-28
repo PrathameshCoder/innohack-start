@@ -11,19 +11,34 @@ export type AppState =
   | { status: "error"; message: string }
   | { status: "ready"; data: AppData; problem: Problem; email: string | null };
 
-export interface Backend {
+// Small interfaces, so a screen or a test can ask for only what it uses.
+export interface StateSource {
   subscribe(listener: () => void): () => void;
   getState(): AppState;
-  // These reject with an ActionError that can be shown to the person.
+}
+
+// All actions below reject with an ActionError that can be shown to the person.
+export interface SessionActions {
   signIn(email: string, password: string): Promise<void>;
   signOut(): Promise<void>;
+}
+
+export interface EventActions {
   saveEvent(id: string | null, input: EventInput): Promise<void>;
   deleteEvent(id: string): Promise<void>;
   setEnrolled(eventId: string, going: boolean): Promise<void>;
+}
+
+export interface PostActions {
   createPost(input: NewPost): Promise<void>;
+}
+
+export interface PeopleActions {
   updateProfile(input: ProfileChange): Promise<void>;
   changeRole(personId: string, role: Role): Promise<void>;
 }
+
+export interface Backend extends StateSource, SessionActions, EventActions, PostActions, PeopleActions {}
 
 export interface DemoBackend extends Backend {
   mode: "demo";
