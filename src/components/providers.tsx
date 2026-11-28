@@ -6,8 +6,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
-    // Dark first, like START's own site, until the person picks a theme.
-    <ThemeProvider attribute="class" defaultTheme="dark" disableTransitionOnChange>
+    // Follows the device until the person picks a theme.
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
       <TooltipProvider>{children}</TooltipProvider>
     </ThemeProvider>
   );

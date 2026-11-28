@@ -130,12 +130,12 @@ export function AddPostButton({ role }: { role: Role }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="h-10 shrink-0">
+        <Button className="h-12 shrink-0 rounded-full px-6">
           <PlusIcon />
           Add post
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-2xl p-7 sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Add post</DialogTitle>
           <DialogDescription>Choose a type, then write your title and message.</DialogDescription>

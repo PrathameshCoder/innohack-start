@@ -4,7 +4,6 @@
 // Everything shown comes from the app's own data.
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRightIcon } from "lucide-react";
 import { Eyebrow } from "@/components/states";
 import { Card, CardContent } from "@/components/ui/card";
 import { berlinToUtc } from "@/lib/calendar/calendar";
@@ -87,7 +86,6 @@ export function Countdown({ event }: { event: EventItem }) {
           className="flex items-center justify-center gap-2 rounded-full border bg-muted py-3 font-bold transition hover:border-brand-mint"
         >
           See the event
-          <ArrowUpRightIcon className="size-4" aria-hidden />
         </Link>
       </CardContent>
     </Card>
@@ -112,11 +110,8 @@ export function Ticker({ items }: { items: string[] }) {
     </ul>
   );
   return (
-    <div className="marquee">
-      <div className="marquee-track">
-        {row(false)}
-        {row(true)}
-      </div>
+    <div className="max-w-full overflow-x-auto pb-2">
+      <div className="flex w-max">{row(false)}</div>
     </div>
   );
 }
