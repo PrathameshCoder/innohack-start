@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   CalendarDaysIcon,
+  ClipboardListIcon,
   HouseIcon,
   LogOutIcon,
   MessagesSquareIcon,
@@ -37,6 +38,7 @@ const NAV: { href: string; label: string; icon: typeof HouseIcon; needs?: Action
   { href: "/", label: "Home", icon: HouseIcon },
   { href: "/events", label: "Events", icon: CalendarDaysIcon },
   { href: "/community", label: "Community", icon: MessagesSquareIcon },
+  { href: "/helper", label: "Event helper", icon: ClipboardListIcon, needs: "helper.use" },
   { href: "/roles", label: "Roles", icon: UsersIcon, needs: "roles.manage" },
 ];
 

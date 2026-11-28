@@ -12,6 +12,7 @@ import { permissionCheck } from "./permissions.mjs";
 import { demoCheck } from "./demo-data.mjs";
 import { secretCheck } from "./secrets.mjs";
 import { messageCheck } from "./messages.mjs";
+import { helperCheck } from "./event-helper.mjs";
 
 // The database rules run in a real Postgres, which takes a moment to start, so they
 // get their own process. A crash or a missing package counts as failed.
@@ -95,6 +96,16 @@ export function runAll() {
     lines.push(`Messages: ${messages.passed} of ${messages.total} facts match the event`);
     lines.push(...messages.problems.map((p) => `  WRONG  ${p}`));
     if (messages.problems.length > 0) ok = false;
+  }
+
+  const helper = safely("Event helper", helperCheck, lines);
+  if (!helper) ok = false;
+  else {
+    lines.push(
+      `Event helper: ${helper.passed} of ${helper.total} checks correct on ${helper.samples} samples (ours, unconfirmed)`,
+    );
+    lines.push(...helper.problems.map((p) => `  WRONG  ${p}`));
+    if (helper.problems.length > 0) ok = false;
   }
 
   const database = safely("Database rules", databaseRules, lines);

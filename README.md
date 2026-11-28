@@ -34,20 +34,25 @@ button at the top left.
    goes up and a confirmation email is shown. It is simulated: nothing is sent.
 2. As **Member**, press **Add event**. You can edit the events you made, such as Founder
    Breakfast, but not other people's.
-3. As **Admin**, edit or delete any event, and open **Roles** to change what a person may do.
-4. Open **Community** and press **Add post**. You can add a picture. A participant can only
+3. As **Admin**, open **Event helper**, press **Use sample notes**, then **Read notes**.
+   Check the facts, press **Publish event** and copy the WhatsApp message, email and social
+   caption. It is a simulated helper with no live AI.
+4. Still as **Admin**, edit or delete any event, and open **Roles** to change what a person
+   may do.
+5. Open **Community** and press **Add post**. You can add a picture. A participant can only
    ask a question.
-5. Press your name at the bottom of the menu to edit your profile.
-6. Press **Reset demo** to get the sample data back.
+6. Press your name at the bottom of the menu to edit your profile.
+7. Press **Reset demo** to get the sample data back.
 
 ## What works and what does not
 
 | Works | Not built yet |
 | --- | --- |
 | Demo login and logout, role permissions | Replying to posts |
-| Event details, add and edit, delete (admin) | The event helper that drafts announcements |
-| Enrolling, with a count of who is going | Calendar link and `.ics` download |
-| Simulated confirmation email | Sending real email |
+| Event helper that drafts announcements (admin) | Calendar link and `.ics` download |
+| Event details, add and edit, delete (admin) | Sending real email or messages |
+| Enrolling, with a count of who is going | |
+| Simulated confirmation email | |
 | Community posts, questions, announcements, pictures | |
 | Sidebar, light and dark theme, profile | |
 | Optional real accounts with Supabase (see below) | |

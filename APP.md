@@ -39,6 +39,7 @@ node checks/build-output.mjs
 | --- | --- |
 | Self-test | Each check below can still fail. |
 | Messages | The confirmation email carries the event's own title, date, time, place and link. |
+| Event helper | Sample notes give the expected facts and flags, nothing is invented, and all three messages say exactly those facts. **Our samples, unconfirmed.** |
 | Real cases | The kit's four painting cases, still running until START cases replace them. |
 | Confirmed answers | No confirmed answer changed without a new confirmation. |
 | Role permissions | The app lets each role do exactly what the table says. **Our assumption, not confirmed by START.** |
@@ -62,10 +63,40 @@ node checks/build-output.mjs
 | Ask a question | yes | yes | yes |
 | Write a post or announcement, reply | yes | yes | no |
 | Edit, delete posts | yes | no | no |
+| Use the event helper | yes | no | no |
 | Manage roles | yes (one admin must remain) | no | no |
 
 In the local demo the login is for showing the roles. The accounts are in
 `src/lib/core/demo-accounts.ts`, ship inside the app and protect nothing.
+
+## Event helper (simulated, no live AI)
+
+An admin pastes notes. Plain code reads title, date, time, place and link, flags what is
+missing or unclear, and fills a WhatsApp message, an email and a social caption. The admin
+corrects the facts and confirms flagged ones before publishing. Nothing is sent.
+
+| It understands | Examples |
+| --- | --- |
+| Labelled lines, English or German | `Title:`, `Date:`, `Time:`, `When:`, `Place:`, `Where:`, `Link:`, `Titel:`, `Datum:`, `Uhrzeit:`, `Ort:` |
+| Title without a label | the first line, flagged to be checked |
+| Dates | `2026-12-03`, `03.12.2026`, `3 December 2026`, `December 3, 2026`, `3. Dezember 2026` |
+| Times | `18:00`, `18:00-20:00`, `6 pm`, `6-8 pm`, `18 Uhr`, `18.00 Uhr` |
+| Place | only from a labelled line |
+| Link | starting with `https://` or `http://` |
+
+It leaves a fact empty, and says why, for: a missing year, "next Thursday", two dates or
+times, slash dates, a weekday that does not fit the date, "to be announced". It reads only
+what is listed above; other wording may be missed, so check the fields.
+
+The reader is `src/lib/event-helper/extract.ts` and the templates are
+`messages.ts` beside it, so either can be swapped.
+
+### Cases
+
+`cases/samples.json` holds our own sample notes, all marked unconfirmed. Real cases, with
+the answer START confirmed and who confirmed it, are still needed. When the first one
+arrives, `cases/cases.json` and its check move from the kit's painting helper to the event
+helper, and the painting cases are retired as [KIT.md](KIT.md) describes.
 
 ## Confirmation emails
 
@@ -85,6 +116,7 @@ the post instead of losing it.
 | --- | --- |
 | `src/lib/core/` | Roles, permissions, limits, data shapes, sample data. Plain TypeScript. |
 | `src/lib/data/` | Data access: one backend for the local demo, one for Supabase. |
+| `src/lib/event-helper/` | Reads event notes and writes the messages. |
 | `src/components/`, `src/app/` | Screens. |
 | `supabase/` | Database tables and rules, and optional sample events. |
 | `checks/` | The kit's checks and the app's checks. |
