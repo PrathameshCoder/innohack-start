@@ -1,6 +1,7 @@
 // Check: the slop scan.
-// Looks through everything a customer could see (the site folder) for text that
-// looks finished but is not: filler, leftovers and unfinished markers.
+// Looks through everything a customer could see (the app's source and public files,
+// and the kit's site folder) for text that looks finished but is not: filler,
+// leftovers and unfinished markers.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, relative } from "node:path";
@@ -31,11 +32,24 @@ function filesIn(dir) {
   });
 }
 
+// Every one of these folders must have something to scan.
+export const SCAN_ROOTS = ["site", "src", "public"];
+const TEXT_FILE = /\.(html|js|mjs|jsx|ts|tsx|css|json|webmanifest|svg|md|txt)$/;
+
 export function slopScan() {
   const problems = [];
-  const files = filesIn(join(root, "site")).filter((f) => /\.(html|js|css|json|md|txt)$/.test(f));
-  if (files.length === 0) {
-    return { files: 0, problems: ["the site folder has no pages to scan. Nothing to check means nothing was checked."] };
+  const files = [];
+  for (const name of SCAN_ROOTS) {
+    let found = [];
+    try {
+      found = filesIn(join(root, name)).filter((f) => TEXT_FILE.test(f));
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+    if (found.length === 0) {
+      problems.push(`the ${name} folder has no pages to scan. Nothing to check means nothing was checked.`);
+    }
+    files.push(...found);
   }
   for (const file of files) {
     readFileSync(file, "utf8")

@@ -3,7 +3,11 @@
 // that a helper giving no answers is caught, and that known slop is flagged.
 import { fileURLToPath } from "node:url";
 import { runCases } from "./run-cases.mjs";
-import { findSlop } from "./slop-scan.mjs";
+import { SCAN_ROOTS, findSlop } from "./slop-scan.mjs";
+import { permissionCheck } from "./permissions.mjs";
+import { demoCheck } from "./demo-data.mjs";
+import { buildCheck } from "./build-output.mjs";
+import { createStore } from "../src/lib/data/store.ts";
 
 export function selfTest() {
   const problems = [];
@@ -19,6 +23,28 @@ export function selfTest() {
   }
   if (findSlop("A painting quote in ten seconds.").length > 0) {
     problems.push("the slop scan flags ordinary text. It would cry wolf.");
+  }
+  if (!["site", "src", "public"].every((name) => SCAN_ROOTS.includes(name))) {
+    problems.push("the slop scan skips a folder a customer can see. The slop scan has been weakened.");
+  }
+  if (permissionCheck({ can: () => true }).problems.length === 0) {
+    problems.push("rules that allow everyone everything still passed. The permission check has been weakened.");
+  }
+  if (permissionCheck({ can: () => false }).problems.length === 0) {
+    problems.push("rules that refuse everything still passed. The permission check has been weakened.");
+  }
+  if (permissionCheck({ changeRole: (data) => data }).problems.length === 0) {
+    problems.push("a role change that checks nothing still passed. The permission check has been weakened.");
+  }
+  const neverResets = (getStorage) => {
+    const store = createStore(getStorage);
+    return { ...store, reset: () => store.load() };
+  };
+  if (demoCheck(neverResets).problems.length === 0) {
+    problems.push("a reset that does nothing still passed. The demo data check has been weakened.");
+  }
+  if (buildCheck("no-such-build-folder", "").problems.length === 0) {
+    problems.push("a missing build still passed. The built app check has been weakened.");
   }
   return { problems };
 }

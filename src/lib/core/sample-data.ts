@@ -1,0 +1,132 @@
+// Made-up sample data. No real people, places that can be booked, or working links.
+// ".invalid" is a reserved domain that never resolves.
+import type { AppData } from "./types.ts";
+
+// A new copy every time, so changing the app data never changes the samples.
+export function createSampleData(): AppData {
+  return {
+    version: 1,
+    currentPersonId: "p-alex",
+    people: [
+      { id: "p-alex", name: "Alex Sample", role: "admin" },
+      { id: "p-mika", name: "Mika Sample", role: "member" },
+      { id: "p-kim", name: "Kim Sample", role: "member" },
+      { id: "p-toni", name: "Toni Sample", role: "participant" },
+      { id: "p-robin", name: "Robin Sample", role: "participant" },
+    ],
+    events: [
+      {
+        id: "e-welcome",
+        title: "Welcome Evening",
+        date: "2026-11-12",
+        startTime: "18:00",
+        endTime: "20:00",
+        place: "Sample Room A, Nuremberg",
+        link: null,
+        description: "An evening for newcomers to meet the community.",
+        visibility: "public",
+        rsvps: ["p-mika", "p-toni"],
+      },
+      {
+        id: "e-breakfast",
+        title: "Founder Breakfast",
+        date: "2026-12-05",
+        startTime: "09:30",
+        endTime: "11:00",
+        place: "Sample Café, Nuremberg",
+        link: "https://start-hub.invalid/founder-breakfast",
+        description: "Coffee, short introductions and open conversation.",
+        visibility: "public",
+        rsvps: ["p-mika"],
+      },
+      {
+        id: "e-pitch",
+        title: "Pitch Practice Night",
+        date: "2026-12-10",
+        startTime: "18:00",
+        endTime: "20:30",
+        place: "Sample Room B, Nuremberg",
+        link: "https://start-hub.invalid/pitch-night",
+        description: "Practise a three-minute pitch and collect feedback.",
+        visibility: "public",
+        rsvps: ["p-kim", "p-robin"],
+      },
+      {
+        id: "e-planning",
+        title: "Member Planning Meeting",
+        date: "2026-12-15",
+        startTime: "19:00",
+        endTime: null,
+        place: "Sample Room A, Nuremberg",
+        link: null,
+        description: "Members plan the next semester.",
+        visibility: "members",
+        rsvps: [],
+      },
+      {
+        id: "e-sprint",
+        title: "Winter Idea Sprint",
+        date: "2027-01-16",
+        startTime: "10:00",
+        endTime: "17:00",
+        place: "Sample Workshop Hall, Nuremberg",
+        link: "https://start-hub.invalid/idea-sprint",
+        description: "One day from a first idea to a first test.",
+        visibility: "public",
+        rsvps: [],
+      },
+    ],
+    posts: [
+      {
+        id: "q-idea",
+        kind: "question",
+        title: "Can I come without a start-up idea?",
+        body: "I am curious but have nothing to pitch yet.",
+        authorId: "p-toni",
+        createdAt: "2026-11-24T16:10:00Z",
+        replies: [
+          {
+            id: "r-idea-1",
+            authorId: "p-mika",
+            body: "I came without one. Listening is a good way to begin.",
+            createdAt: "2026-11-24T18:45:00Z",
+          },
+        ],
+      },
+      {
+        id: "p-team",
+        kind: "post",
+        title: "Looking for teammates for the idea sprint",
+        body: "I can do design. Who wants to build something in January?",
+        authorId: "p-kim",
+        createdAt: "2026-11-25T09:30:00Z",
+        replies: [],
+      },
+      {
+        id: "q-slides",
+        kind: "question",
+        title: "How long should a practice pitch be?",
+        body: "Asking before the pitch practice night.",
+        authorId: "p-robin",
+        createdAt: "2026-11-26T12:00:00Z",
+        replies: [],
+      },
+      {
+        id: "p-notes",
+        kind: "post",
+        title: "Notes from the last planning round",
+        body: "We want one beginner-friendly event every month.",
+        authorId: "p-alex",
+        createdAt: "2026-11-27T20:15:00Z",
+        replies: [
+          {
+            id: "r-notes-1",
+            authorId: "p-mika",
+            body: "Happy to help host the first one.",
+            createdAt: "2026-11-27T21:00:00Z",
+          },
+        ],
+      },
+    ],
+  };
+}

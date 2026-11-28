@@ -6,6 +6,8 @@ import { selfTest } from "./self-test.mjs";
 import { runCases } from "./run-cases.mjs";
 import { goalposts } from "./goalposts.mjs";
 import { slopScan } from "./slop-scan.mjs";
+import { permissionCheck } from "./permissions.mjs";
+import { demoCheck } from "./demo-data.mjs";
 
 function safely(name, check, lines) {
   try {
@@ -48,6 +50,24 @@ export function runAll() {
     );
     lines.push(...posts.problems.map((p) => `  MOVED  ${p}`));
     if (posts.problems.length > 0) ok = false;
+  }
+
+  const roles = safely("Role permissions", permissionCheck, lines);
+  if (!roles) ok = false;
+  else {
+    lines.push(
+      `Role permissions: ${roles.passed} of ${roles.total} as expected (our assumption, not confirmed by START)`,
+    );
+    lines.push(...roles.problems.map((p) => `  WRONG  ${p}`));
+    if (roles.problems.length > 0) ok = false;
+  }
+
+  const demo = safely("Demo data", demoCheck, lines);
+  if (!demo) ok = false;
+  else {
+    lines.push(`Demo data: ${demo.passed} of ${demo.total} checks correct`);
+    lines.push(...demo.problems.map((p) => `  WRONG  ${p}`));
+    if (demo.problems.length > 0) ok = false;
   }
 
   const scan = safely("Slop scan", slopScan, lines);
