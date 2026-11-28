@@ -1,6 +1,7 @@
 name: Pipeline
 
 # Every change runs the checks. Only a change that passes them goes live.
+# It also runs every six hours to refresh the event feed on "Find events".
 #
 # Actions are pinned to a full commit, with the version in a comment, so a moved
 # tag cannot change what runs here. Dependabot (.github/dependabot.yml) keeps
@@ -10,7 +11,16 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    # Every six hours, away from the busy start of the hour.
+    - cron: "17 */6 * * *"
+  # Only people with write access to the repository can start this by hand.
   workflow_dispatch:
+    inputs:
+      force_sync:
+        description: Ask the event providers again, even if the feed is recent
+        type: boolean
+        default: false
 
 # One run at a time per branch. A run in progress is allowed to finish,
 # so a deploy is never cut off half way.
@@ -86,6 +96,16 @@ jobs:
         run: npm run build
       - name: Check the built app
         run: node checks/build-output.mjs
+      # After the checks of the built app: the feed is data from other sites. It is
+      # written next to the pages, never into the repository. A provider that cannot
+      # be reached keeps its last published events and does not stop the deploy.
+      - name: Synchronise the event feed
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        timeout-minutes: 12
+        env:
+          EVENT_FEED_PREVIOUS: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data/events
+          EVENT_FEED_FORCE: ${{ inputs.force_sync && '1' || '' }}
+        run: node tools/sync-events.mjs out/data/events
       # Only what passed every step above is handed to "Go live".
       - name: Keep the checked build
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

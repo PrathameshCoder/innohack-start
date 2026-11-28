@@ -1,7 +1,7 @@
 // Offline support. Online, the network always wins, so a new version shows at once.
 // Offline, the last copy this phone saw is used.
 const CACHE = "start-hub-v1";
-const PAGES = ["./", "./events/", "./community/", "./helper/", "./pitches/", "./board/", "./roles/"];
+const PAGES = ["./", "./events/", "./community/", "./helper/", "./pitches/", "./board/", "./roles/", "./discover/"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

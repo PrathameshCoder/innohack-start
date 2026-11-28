@@ -49,6 +49,8 @@ node checks/build-output.mjs
 | Voice rooms       | Voice stays off without settings, unsafe token addresses are refused, and the local token server signs microphone-only, one-room, one-hour tokens. No call is made.               |
 | Database rules    | `supabase/schema.sql`, run in a local Postgres, agrees with the app's rules and blocks the usual ways around them. It is not a test of your live Supabase project.                |
 | Secret keys       | No secret database key is in the files that get published.                                                                                                                        |
+| Event discovery   | Outside text is cleaned, finished events go, duplicates merge, and distance and filters give the expected events. **Made-up events.**                                             |
+| Event sync        | The three source adapters, retries and rate limits, and that one failing source keeps its saved events. **No network.**                                                           |
 | Slop scan         | No filler or unfinished markers in `site/`, `src/` or `public/`.                                                                                                                  |
 | Built app         | Every page is built, says "Demo mode", uses the right base path, loads no scripts or styles from other servers and holds no secret key.                                           |
 
@@ -128,6 +130,12 @@ records nothing; there is no moderation. Live voice goes beyond the first brief,
 ruled out live chat; we added it because the team asked for it. The checks cover settings
 and the local token server, not a real call.
 
+## Find events
+
+Real events from three outside sources, gathered every six hours by the pipeline and
+filtered in the browser. This goes beyond the first brief, which ruled out outside APIs;
+we added it because the team asked for it. See [DISCOVERY.md](DISCOVERY.md).
+
 ## Look and feel
 
 Dark by default with a light theme. The Prompt typeface (open licence) is built into the
@@ -149,16 +157,17 @@ the post instead of losing it.
 
 ## Where things are
 
-| Folder                        | What                                                                    |
-| ----------------------------- | ----------------------------------------------------------------------- |
-| `src/lib/core/`               | Roles, permissions, limits, data shapes, sample data. Plain TypeScript. |
-| `src/lib/data/`               | Data access: one backend for the local demo, one for Supabase.          |
-| `src/lib/event-helper/`       | Reads event notes and writes the messages.                              |
-| `src/lib/calendar/`           | Makes the Google Calendar link and the `.ics` file.                     |
-| `src/components/`, `src/app/` | Screens.                                                                |
-| `supabase/`                   | Database tables and rules, and optional sample events.                  |
-| `checks/`                     | The kit's checks and the app's checks.                                  |
-| `site/`                       | The kit's painting helper. It is checked but no longer published.       |
+| Folder                                        | What                                                                    |
+| --------------------------------------------- | ----------------------------------------------------------------------- |
+| `src/lib/core/`                               | Roles, permissions, limits, data shapes, sample data. Plain TypeScript. |
+| `src/lib/data/`                               | Data access: one backend for the local demo, one for Supabase.          |
+| `src/lib/event-helper/`                       | Reads event notes and writes the messages.                              |
+| `src/lib/calendar/`                           | Makes the Google Calendar link and the `.ics` file.                     |
+| `src/lib/discovery/`, `tools/sync-events.mjs` | Find events: model, sources, synchronisation and search.                |
+| `src/components/`, `src/app/`                 | Screens.                                                                |
+| `supabase/`                                   | Database tables and rules, and optional sample events.                  |
+| `checks/`                                     | The kit's checks and the app's checks.                                  |
+| `site/`                                       | The kit's painting helper. It is checked but no longer published.       |
 
 ## Deploy
 

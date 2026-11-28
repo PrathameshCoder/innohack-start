@@ -16,18 +16,20 @@ import { helperCheck } from "./event-helper.mjs";
 import { calendarCheck } from "./calendar.mjs";
 import { featureCheck } from "./features.mjs";
 import { voiceCheck } from "./voice.mjs";
+import { discoveryCheck } from "./discovery.mjs";
 
-// The database rules run in a real Postgres, which takes a moment to start, so they
-// get their own process. A crash or a missing package counts as failed.
-function databaseRules() {
-  const script = join(dirname(fileURLToPath(import.meta.url)), "database-rules.mjs");
+// Checks that wait for something get their own process: the database rules run in a
+// real Postgres, the event synchronisation is asynchronous. A crash, a hang or a
+// missing package counts as failed.
+function ownProcess(file, name) {
+  const script = join(dirname(fileURLToPath(import.meta.url)), file);
   const run = spawnSync(process.execPath, [script], { encoding: "utf8", timeout: 90_000 });
   const lines = (run.stdout || "").trim().split("\n").filter(Boolean);
   if (run.status === 0 && lines.length > 0) return { ok: true, lines };
   const why = run.error?.message ?? run.stderr?.split("\n").find((line) => /Error/.test(line)) ?? "";
   if (why || lines.length === 0) {
     const short = why.slice(0, 300);
-    lines.push(`  BROKEN the database rules check did not finish. Run "npm install" first. ${short}`.trimEnd());
+    lines.push(`  BROKEN the ${name} check did not finish. Run "npm install" first. ${short}`.trimEnd());
   }
   return { ok: false, lines };
 }
@@ -135,7 +137,22 @@ export function runAll() {
     if (voice.problems.length > 0) ok = false;
   }
 
-  const database = safely("Database rules", databaseRules, lines);
+  const discovery = safely("Event discovery", discoveryCheck, lines);
+  if (!discovery) ok = false;
+  else {
+    lines.push(`Event discovery: ${discovery.passed} of ${discovery.total} rule checks correct`);
+    lines.push(...discovery.problems.map((p) => `  WRONG  ${p}`));
+    if (discovery.problems.length > 0) ok = false;
+  }
+
+  const providers = safely("Event sync", () => ownProcess("discovery-sync.mjs", "event sync"), lines);
+  if (!providers) ok = false;
+  else {
+    lines.push(...providers.lines);
+    if (!providers.ok) ok = false;
+  }
+
+  const database = safely("Database rules", () => ownProcess("database-rules.mjs", "database rules"), lines);
   if (!database) ok = false;
   else {
     lines.push(...database.lines);

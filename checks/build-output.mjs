@@ -16,6 +16,7 @@ const PAGES = [
   "pitches/index.html",
   "board/index.html",
   "roles/index.html",
+  "discover/index.html",
   "404.html",
 ];
 

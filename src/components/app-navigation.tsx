@@ -60,7 +60,15 @@ export function ThemeToggle() {
   );
 }
 
-function MoreAreas({ items, pathname }: { items: { href: string; label: string }[]; pathname: string }) {
+function MoreAreas({
+  items,
+  pathname,
+  compact = false,
+}: {
+  items: { href: string; label: string }[];
+  pathname: string;
+  compact?: boolean;
+}) {
   if (!items.length) return null;
   return (
     <DropdownMenu modal={false}>
@@ -69,6 +77,7 @@ function MoreAreas({ items, pathname }: { items: { href: string; label: string }
           variant="ghost"
           className={cn(
             "h-10 shrink-0 rounded-full px-3 text-sm",
+            compact && "px-1.5 text-[13px]",
             items.some((item) => item.href === pathname) && "bg-secondary",
           )}
           aria-label="More areas"
@@ -104,7 +113,8 @@ export function AppNavigation({
   const viewer = data ? currentPerson(data) : null;
   const navigation = [
     { href: "/", label: "Discover" },
-    { href: "/events", label: "The lineup" },
+    { href: "/events", label: "The lineup", short: "Lineup" },
+    { href: "/discover", label: "Find events", short: "Find" },
     { href: "/community", label: "Community" },
   ];
   const more = [
@@ -188,20 +198,20 @@ export function AppNavigation({
         </div>
       </div>
       <nav aria-label="Mobile navigation" className="page-width flex gap-1 overflow-x-auto pb-3 md:hidden">
-        {navigation.map(({ href, label }) => (
+        {navigation.map(({ href, label, short }) => (
           <Link
             key={href}
             href={href}
             aria-current={pathname === href ? "page" : undefined}
             className={cn(
-              "min-w-fit flex-1 rounded-full px-2 py-2 text-center text-sm font-medium",
+              "min-w-fit flex-1 rounded-full px-1.5 py-2 text-center text-[13px] font-medium",
               pathname === href ? "bg-foreground text-background" : "text-muted-foreground",
             )}
           >
-            {label}
+            {short ?? label}
           </Link>
         ))}
-        <MoreAreas items={more} pathname={pathname} />
+        <MoreAreas items={more} pathname={pathname} compact />
       </nav>
     </header>
   );

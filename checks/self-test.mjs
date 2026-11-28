@@ -13,6 +13,7 @@ import { helperCheck } from "./event-helper.mjs";
 import { calendarCheck } from "./calendar.mjs";
 import { featureCheck } from "./features.mjs";
 import { voiceCheck } from "./voice.mjs";
+import { discoveryCheck } from "./discovery.mjs";
 import { voiceSettings } from "../src/lib/voice/settings.ts";
 import { signToken } from "../tools/voice-token-server.mjs";
 import { rerunEvent } from "../src/lib/core/features.ts";
@@ -21,6 +22,7 @@ import { extractEvent } from "../src/lib/event-helper/extract.ts";
 import { writeMessages } from "../src/lib/event-helper/messages.ts";
 import { confirmationEmail } from "../src/lib/core/email.ts";
 import { createStore } from "../src/lib/data/store.ts";
+import { discover } from "../src/lib/discovery/application/discover.ts";
 
 export function selfTest() {
   const problems = [];
@@ -136,6 +138,17 @@ export function selfTest() {
   };
   if (voiceCheck({ signToken: tooMuch }).problems.length === 0) {
     problems.push("an unsigned token with control over rooms still passed. The voice check has been weakened.");
+  }
+  // Event discovery that trusts outside text, ignores the radius or keeps duplicates.
+  if (discoveryCheck({ cleanText: (value) => value }).problems.length === 0) {
+    problems.push("outside text passed through unchanged still passed. The discovery check has been weakened.");
+  }
+  const noRadius = (events, query, now) => discover(events, { ...query, radiusKm: null }, now);
+  if (discoveryCheck({ discover: noRadius }).problems.length === 0) {
+    problems.push("a search that ignores the radius still passed. The discovery check has been weakened.");
+  }
+  if (discoveryCheck({ deduplicate: (events) => events }).problems.length === 0) {
+    problems.push("keeping every duplicate still passed. The discovery check has been weakened.");
   }
   // Built from parts, so this file does not itself look like it holds a key.
   const madeUpKey = ["sb", "secret", "madeUpForThisTest123"].join("_");

@@ -34,7 +34,7 @@ function Footer() {
           <p>
             Hackathon prototype. Not an official START Nuremberg service.{" "}
             {backend.mode === "demo"
-              ? "Made-up people and events. Changes stay in this browser."
+              ? "Made-up people and START events; Find events lists real ones. Changes stay in this browser."
               : "Shared test database. Please use made-up details."}{" "}
             Role permissions await START confirmation.
           </p>

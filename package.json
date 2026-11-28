@@ -16,6 +16,7 @@
     "cases": "node checks/run-cases.mjs",
     "scan": "node checks/slop-scan.mjs",
     "self-test": "node checks/self-test.mjs",
+    "sync:events": "node tools/sync-events.mjs out/data/events",
     "goalposts": "node checks/goalposts.mjs"
   },
   "license": "MIT",

@@ -66,6 +66,13 @@ The **Community** page has three voice rooms: Idea corner, Find a co-founder and
 warm-up. They are switched off until a LiveKit setting is added. No Docker is needed:
 follow [LIVEKIT.md](LIVEKIT.md).
 
+### Find events (real listings)
+
+**Find events** shows upcoming hackathons, start-up events and meetups from FounderCal,
+Hackalendar and HackTrack EU, refreshed about every six hours. Unlike the rest of the demo,
+these are real events from other sites. How it works, the sources' terms and its limits:
+[DISCOVERY.md](DISCOVERY.md).
+
 ## What works and what does not
 
 | Works                                               | Not built yet                  |
@@ -117,12 +124,13 @@ Publishing also needs GitHub Pages switched on: **Settings**, **Pages**, **Sourc
 
 ## More
 
-| File                       | What it holds                                                             |
-| -------------------------- | ------------------------------------------------------------------------- |
-| [APP.md](APP.md)           | How the app is built, the checks and the role table.                      |
-| [SUPABASE.md](SUPABASE.md) | Setting up login and the database.                                        |
-| [KIT.md](KIT.md)           | The original notes of the anti-slop starter kit this project is built on. |
-| [CLAUDE.md](CLAUDE.md)     | Rules for Claude Code. It still describes the kit's painting example.     |
+| File                         | What it holds                                                             |
+| ---------------------------- | ------------------------------------------------------------------------- |
+| [APP.md](APP.md)             | How the app is built, the checks and the role table.                      |
+| [SUPABASE.md](SUPABASE.md)   | Setting up login and the database.                                        |
+| [DISCOVERY.md](DISCOVERY.md) | Find events: sources, synchronisation and limits.                         |
+| [KIT.md](KIT.md)             | The original notes of the anti-slop starter kit this project is built on. |
+| [CLAUDE.md](CLAUDE.md)       | Rules for Claude Code. It still describes the kit's painting example.     |
 
 ## Licence
 
