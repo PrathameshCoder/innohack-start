@@ -1,25 +1,46 @@
-# Pitch notes
-
-Fill this in as you build. The jury asks for the last section.
+# START Hub: two-minute pitch
 
 ## The business
 
-Who they are, and who you spoke to.
+**START Nuremberg**, a student start-up initiative. START Hub is our hackathon prototype,
+not an official START service.
 
 ## The admin job
 
-What the owner does by hand today, how often, and how long it takes.
+Creating an event and announcing it: one event, written up as a WhatsApp message, an email
+and a social caption. We have not measured how often this happens or how long it takes.
 
 ## The helper
 
-What it does, in one sentence. The link to the live version.
+**An admin pastes event notes, checks the facts and flagged gaps, publishes, and copies all
+three messages.** It is a simulated helper with no live AI.
+
+Live: <https://prathameshcoder.github.io/innohack-start/>
+
+_Demo: Admin → More → Event helper → Use sample notes → Read notes → Publish event._
+
+Around it:
+
+- People enrol and add events to their calendar.
+- **Run it again** carries lessons into the next event.
+- **Pitch room** and **Ask and offer** help teams practise and find missing skills.
+- **Find events** shows over 2,800 upcoming events from three free sources.
 
 ## How we know it works
 
-- How many real cases we check, and who in the business confirmed the answers.
-- One case that failed while we were building, and what we fixed.
-- The link to our green pipeline run.
+- **Real cases confirmed by START: none yet.** The starter kit's four painting examples
+  still run. Our own samples are labelled unconfirmed: 12 sets of event notes, 315 checks.
+- **A failure we fixed:** the helper missed a time on the date line and read "24/7" as a
+  date. Now a permanent sample.
+- **Only a version that passes every check goes live:**
+  [our pipeline](https://github.com/PrathameshCoder/innohack-start/actions/workflows/pipeline.yml).
 
 ## What it does not do yet
 
-Be honest. This is worth points.
+- Demo logins protect nothing, and data stays in your browser.
+- Emails are simulated. Role permissions are our assumption.
+- Find events had nothing in Nuremberg when we checked, and its sources have not settled
+  whether we may republish their data.
+- Voice rooms need extra setup.
+
+**What we need next:** real event notes from START, with answers they confirm.
