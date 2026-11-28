@@ -1,7 +1,8 @@
 # START Hub
 
 A demo-only community hub prototype for START Nuremberg, built on the anti-slop starter
-kit. The kit's own notes are in [README.md](README.md).
+kit. To clone and run it, see [README.md](README.md). The kit's own notes are in
+[KIT.md](KIT.md).
 
 ## Two modes
 
