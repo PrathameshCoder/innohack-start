@@ -12,6 +12,7 @@ import {
   UsersIcon,
 } from "lucide-react";
 import { toast } from "sonner";
+import { CalendarButtons } from "@/components/events/calendar-buttons";
 import { EventDialog } from "@/components/events/event-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -46,7 +47,17 @@ function showProblem(error: unknown) {
   toast.error(error instanceof ActionError ? error.message : "That did not work. Please try again.");
 }
 
-function EmailDialog({ email, open, onClose }: { email: Email; open: boolean; onClose: () => void }) {
+function EmailDialog({
+  email,
+  event,
+  open,
+  onClose,
+}: {
+  email: Email;
+  event: EventItem;
+  open: boolean;
+  onClose: () => void;
+}) {
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
@@ -68,6 +79,7 @@ function EmailDialog({ email, open, onClose }: { email: Email; open: boolean; on
           </p>
           <p className="border-t pt-2 break-words whitespace-pre-line">{email.body}</p>
         </div>
+        <CalendarButtons event={event} />
         <DialogFooter>
           <DialogClose asChild>
             <Button className="h-10">Close</Button>
@@ -192,6 +204,7 @@ export function EventCard({ event, data }: { event: EventItem; data: AppData }) 
                 </a>
               </p>
             ) : null}
+            {past ? null : <CalendarButtons event={event} />}
             {mayEdit || mayDelete || enrolled ? (
               <div className="flex flex-wrap gap-2">
                 {enrolled ? (
@@ -249,7 +262,12 @@ export function EventCard({ event, data }: { event: EventItem; data: AppData }) 
       </CardContent>
 
       {mayEdit ? <EventDialog event={event} open={dialog === "edit"} onOpenChange={(o) => !o && close()} /> : null}
-      <EmailDialog email={confirmationEmail(event, me.name, address)} open={dialog === "email"} onClose={close} />
+      <EmailDialog
+        email={confirmationEmail(event, me.name, address)}
+        event={event}
+        open={dialog === "email"}
+        onClose={close}
+      />
       {mayDelete ? <DeleteDialog event={event} open={dialog === "delete"} onClose={close} /> : null}
     </Card>
   );

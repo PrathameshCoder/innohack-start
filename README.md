@@ -31,7 +31,8 @@ the pages, **Log out** and the theme switch. On a phone or a narrow window, open
 button at the top left.
 
 1. As **Participant**, open **Events**, press **Show details**, then **Enrol me**. The count
-   goes up and a confirmation email is shown. It is simulated: nothing is sent.
+   goes up and a confirmation email is shown. It is simulated: nothing is sent. From there,
+   or from the details, use **Add to Google Calendar** or **Download .ics**.
 2. As **Member**, press **Add event**. You can edit the events you made, such as Founder
    Breakfast, but not other people's.
 3. As **Admin**, open **Event helper**, press **Use sample notes**, then **Read notes**.
@@ -49,8 +50,9 @@ button at the top left.
 | Works | Not built yet |
 | --- | --- |
 | Demo login and logout, role permissions | Replying to posts |
-| Event helper that drafts announcements (admin) | Calendar link and `.ics` download |
-| Event details, add and edit, delete (admin) | Sending real email or messages |
+| Event helper that drafts announcements (admin) | Sending real email or messages |
+| Event details, add and edit, delete (admin) | |
+| Google Calendar link and `.ics` download | |
 | Enrolling, with a count of who is going | |
 | Simulated confirmation email | |
 | Community posts, questions, announcements, pictures | |
