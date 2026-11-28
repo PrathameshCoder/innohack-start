@@ -1,11 +1,13 @@
 "use client";
 
 import { toast } from "sonner";
+import { SELECT_CLASS } from "@/components/form";
 import { EmptyState, Loading, PageHeading } from "@/components/states";
-import { ActionError, changeRole, currentPerson } from "@/lib/core/actions";
+import { ActionError, currentPerson } from "@/lib/core/actions";
 import { ROLES, ROLE_LABELS, ROLE_SUMMARIES, can } from "@/lib/core/permissions";
 import type { Role } from "@/lib/core/types";
-import { updateData, useAppData } from "@/lib/data/use-app-data";
+import { backend, useAppData } from "@/lib/data/use-app";
+import { cn } from "@/lib/utils";
 
 export function RolesView() {
   const snapshot = useAppData();
@@ -16,44 +18,47 @@ export function RolesView() {
   if (!can(viewer.role, "roles.manage")) {
     return (
       <EmptyState title="Only admins can manage roles">
-        Pick an admin under “Viewing as” to open this page.
+        {backend.mode === "demo"
+          ? "Pick an admin under “Demo: viewing as” in the menu to open this page."
+          : "Ask an admin if you need more rights."}
       </EmptyState>
     );
   }
 
   const adminCount = data.people.filter((person) => person.role === "admin").length;
 
-  function assign(personId: string, name: string, role: Role) {
+  async function assign(personId: string, name: string, role: Role) {
     try {
-      updateData((current) => changeRole(current, personId, role));
+      await backend.changeRole(personId, role);
       toast.success(`${name} is now ${ROLE_LABELS[role]}.`);
     } catch (error) {
-      if (!(error instanceof ActionError)) throw error;
-      toast.error(error.message);
+      if (!(error instanceof ActionError)) console.error(error);
+      toast.error(error instanceof ActionError ? error.message : "The role was not changed.");
     }
   }
 
   return (
     <div className="space-y-6">
-      <PageHeading title="Roles">Choose what each sample person may do.</PageHeading>
+      <PageHeading title="Roles">Choose what each person may do.</PageHeading>
 
       <ul className="divide-y rounded-xl border">
         {data.people.map((person) => {
           const lastAdmin = person.role === "admin" && adminCount === 1;
           return (
             <li key={person.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
-              <div>
-                <p className="font-medium">
+              <div className="min-w-0">
+                <p className="font-medium break-words">
                   {person.name}
                   {person.id === viewer.id ? " (you)" : ""}
                 </p>
+                {person.about ? <p className="text-xs break-words text-muted-foreground">{person.about}</p> : null}
                 {lastAdmin ? (
                   <p className="text-xs text-muted-foreground">The only admin. Make someone else admin first.</p>
                 ) : null}
               </div>
               <select
                 aria-label={`Role of ${person.name}`}
-                className="h-10 rounded-lg border border-input bg-background px-2 text-base disabled:opacity-60 md:text-sm"
+                className={cn(SELECT_CLASS, "w-auto")}
                 value={person.role}
                 disabled={lastAdmin}
                 onChange={(event) => assign(person.id, person.name, event.target.value as Role)}

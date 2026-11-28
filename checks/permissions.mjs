@@ -3,7 +3,7 @@
 // or corrects it, change this table and src/lib/core/permissions.ts together.
 import { fileURLToPath } from "node:url";
 import { ACTIONS, ROLES, can } from "../src/lib/core/permissions.ts";
-import { changeRole, viewAs, visibleEvents, visiblePosts } from "../src/lib/core/actions.ts";
+import { changeRole, createPost, updateProfile, viewAs, visibleEvents, visiblePosts } from "../src/lib/core/actions.ts";
 import { createSampleData } from "../src/lib/core/sample-data.ts";
 
 const Y = true;
@@ -12,6 +12,7 @@ const open = { visibility: "public" };
 const closed = { visibility: "members" };
 const post = { kind: "post" };
 const question = { kind: "question" };
+const announcement = { kind: "announcement" };
 
 // action, aimed at, admin, member, participant
 const EXPECTED = [
@@ -25,8 +26,10 @@ const EXPECTED = [
   ["helper.use", {}, Y, N, N],
   ["post.view", post, Y, Y, N],
   ["post.view", question, Y, Y, Y],
+  ["post.view", announcement, Y, Y, Y],
   ["post.create", {}, Y, Y, N],
   ["question.create", {}, Y, Y, Y],
+  ["announcement.create", {}, Y, Y, N],
   ["reply.create", {}, Y, Y, N],
   ["post.edit", {}, Y, N, N],
   ["post.delete", {}, Y, N, N],
@@ -47,6 +50,7 @@ function refused(change) {
 export function permissionCheck(rules = {}) {
   const allowed = rules.can ?? can;
   const assign = rules.changeRole ?? changeRole;
+  const write = rules.createPost ?? createPost;
   const problems = [];
   let total = 0;
   let passed = 0;
@@ -96,8 +100,39 @@ export function permissionCheck(rules = {}) {
     visibleEvents(participant).length > 0 && visibleEvents(participant).every((e) => e.visibility === "public"),
   );
   expect(
-    "a participant's community list must hold questions only",
-    visiblePosts(participant).length > 0 && visiblePosts(participant).every((p) => p.kind === "question"),
+    "a participant's community list must hold questions and announcements only",
+    visiblePosts(participant).length > 0 && visiblePosts(participant).every((p) => p.kind !== "post"),
+  );
+
+  // Who may write what, when the data changes.
+  const entry = (kind) => ({ kind, title: "Title", body: "Message" });
+  for (const [id, who, kinds] of [
+    ["p-alex", "an admin", { question: Y, post: Y, announcement: Y }],
+    ["p-mika", "a member", { question: Y, post: Y, announcement: Y }],
+    ["p-toni", "a participant", { question: Y, post: N, announcement: N }],
+  ]) {
+    for (const [kind, may] of Object.entries(kinds)) {
+      let made = null;
+      try {
+        made = write(as(id), entry(kind), "new").posts.find((p) => p.id === "new");
+      } catch {
+        // Refused.
+      }
+      expect(
+        `${who} ${may ? "should be able" : "must not be able"} to publish a ${kind}`,
+        may ? made?.kind === kind && made.authorId === id : !made,
+      );
+    }
+  }
+  const renamed = updateProfile(as("p-toni"), { name: " New Sample ", about: "", role: "admin" });
+  const toni = renamed.people.find((p) => p.id === "p-toni");
+  expect(
+    "editing a profile should change the name and never the role",
+    toni?.name === "New Sample" && toni.role === "participant",
+  );
+  expect(
+    "editing a profile must not change anyone else",
+    renamed.people.filter((p) => p.id !== "p-toni").every((p) => p.name !== "New Sample"),
   );
   const member = as("p-mika");
   expect("a member should see all events", visibleEvents(member).length === member.events.length);

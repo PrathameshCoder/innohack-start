@@ -4,7 +4,14 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { personName } from "@/lib/core/actions";
 import { formatDate, formatStamp, formatTimeRange } from "@/lib/core/dates";
-import type { AppData, EventItem, Post } from "@/lib/core/types";
+import { KIND_LABELS } from "@/lib/core/permissions";
+import type { AppData, EventItem, Post, PostKind } from "@/lib/core/types";
+
+const KIND_BADGE: Record<PostKind, "default" | "secondary" | "outline"> = {
+  announcement: "default",
+  question: "secondary",
+  post: "outline",
+};
 
 export function EventCard({ event }: { event: EventItem }) {
   const going = event.rsvps.length;
@@ -42,8 +49,8 @@ export function PostCard({ post, data }: { post: Post; data: AppData }) {
       <CardHeader>
         <div className="flex items-start justify-between gap-2">
           <h3 className="font-medium break-words">{post.title}</h3>
-          <Badge variant={post.kind === "question" ? "secondary" : "outline"} className="shrink-0">
-            {post.kind === "question" ? "Question" : "Post"}
+          <Badge variant={KIND_BADGE[post.kind]} className="shrink-0">
+            {KIND_LABELS[post.kind]}
           </Badge>
         </div>
         <p className="text-xs text-muted-foreground">

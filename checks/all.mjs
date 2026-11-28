@@ -2,12 +2,29 @@
 // so "it passed on my laptop" and "it passed in the pipeline" mean the same thing.
 // A check that crashes counts as failed: when in doubt, it is not done.
 import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import { spawnSync } from "node:child_process";
 import { selfTest } from "./self-test.mjs";
 import { runCases } from "./run-cases.mjs";
 import { goalposts } from "./goalposts.mjs";
 import { slopScan } from "./slop-scan.mjs";
 import { permissionCheck } from "./permissions.mjs";
 import { demoCheck } from "./demo-data.mjs";
+import { secretCheck } from "./secrets.mjs";
+
+// The database rules run in a real Postgres, which takes a moment to start, so they
+// get their own process. A crash or a missing package counts as failed.
+function databaseRules() {
+  const script = join(dirname(fileURLToPath(import.meta.url)), "database-rules.mjs");
+  const run = spawnSync(process.execPath, [script], { encoding: "utf8", timeout: 90_000 });
+  const lines = (run.stdout || "").trim().split("\n").filter(Boolean);
+  if (run.status === 0 && lines.length > 0) return { ok: true, lines };
+  const why = run.error?.message ?? run.stderr?.split("\n").find((line) => /Error/.test(line)) ?? "";
+  if (why || lines.length === 0) {
+    lines.push(`  BROKEN the database rules check did not finish. Run "npm install" first. ${why}`.trimEnd());
+  }
+  return { ok: false, lines };
+}
 
 function safely(name, check, lines) {
   try {
@@ -68,6 +85,21 @@ export function runAll() {
     lines.push(`Demo data: ${demo.passed} of ${demo.total} checks correct`);
     lines.push(...demo.problems.map((p) => `  WRONG  ${p}`));
     if (demo.problems.length > 0) ok = false;
+  }
+
+  const database = safely("Database rules", databaseRules, lines);
+  if (!database) ok = false;
+  else {
+    lines.push(...database.lines);
+    if (!database.ok) ok = false;
+  }
+
+  const secrets = safely("Secret keys", secretCheck, lines);
+  if (!secrets) ok = false;
+  else {
+    lines.push(`Secret keys: ${secrets.files} files read, ${secrets.problems.length} problems`);
+    lines.push(...secrets.problems.map((p) => `  SECRET ${p}`));
+    if (secrets.problems.length > 0) ok = false;
   }
 
   const scan = safely("Slop scan", slopScan, lines);

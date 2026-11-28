@@ -3,12 +3,13 @@
 
 export type Role = "admin" | "member" | "participant";
 export type Visibility = "public" | "members";
-export type PostKind = "post" | "question";
+export type PostKind = "post" | "question" | "announcement";
 
 export interface Person {
   id: string;
   name: string;
   role: Role;
+  about?: string; // a short line the person wrote about themselves
 }
 
 // date and times are wall-clock values in Europe/Berlin.
