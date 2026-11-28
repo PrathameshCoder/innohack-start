@@ -3,29 +3,35 @@ import type { ReactNode } from "react";
 
 export function PageHeading({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="mb-4">
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-      {children ? <p className="mt-1 text-sm text-muted-foreground">{children}</p> : null}
+    <div>
+      <h1 className="text-4xl font-bold tracking-[-0.055em] sm:text-6xl">{title}</h1>
+      {children ? <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">{children}</p> : null}
     </div>
   );
 }
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed p-6 text-center">
-      <p className="font-medium">{title}</p>
-      {children ? <div className="mt-1 text-sm text-muted-foreground">{children}</div> : null}
+    <div className="rounded-2xl border border-dashed bg-card px-6 py-14 text-center">
+      <p className="text-xl font-bold tracking-tight">{title}</p>
+      {children ? (
+        <div className="mx-auto mt-3 max-w-md text-base leading-relaxed text-muted-foreground">{children}</div>
+      ) : null}
     </div>
   );
 }
 
 export function Loading() {
   return (
-    <div role="status" className="space-y-3">
+    <div role="status" className="space-y-7 py-5">
       <span className="sr-only">Loading the demo data</span>
-      <div className="h-8 w-40 animate-pulse rounded-lg bg-muted" />
-      <div className="h-24 animate-pulse rounded-xl bg-muted" />
-      <div className="h-24 animate-pulse rounded-xl bg-muted" />
+      <div className="h-10 w-48 animate-pulse rounded-xl bg-muted" />
+      <div className="h-72 animate-pulse rounded-3xl bg-muted" />
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((id) => (
+          <div key={id} className="h-72 animate-pulse rounded-2xl bg-muted" />
+        ))}
+      </div>
     </div>
   );
 }

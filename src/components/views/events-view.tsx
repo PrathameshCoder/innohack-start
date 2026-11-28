@@ -1,44 +1,31 @@
-"use client";
+﻿"use client";
 
-import { EventCard } from "@/components/cards";
-import { EmptyState, Loading, PageHeading } from "@/components/states";
+import { CalendarDaysIcon } from "lucide-react";
+import { EventExplorer } from "@/components/event-explorer";
+import { Loading, PageHeading } from "@/components/states";
 import { currentPerson, visibleEvents } from "@/lib/core/actions";
-import { berlinToday } from "@/lib/core/dates";
 import { useAppData } from "@/lib/data/use-app";
 
 export function EventsView() {
   const snapshot = useAppData();
   if (!snapshot) return <Loading />;
   const { data } = snapshot;
-  const { role } = currentPerson(data);
-  const today = berlinToday();
-  const events = visibleEvents(data);
-  const upcoming = events.filter((event) => event.date >= today);
-  const past = events.filter((event) => event.date < today).reverse();
-
+  const viewer = currentPerson(data);
   return (
-    <div className="space-y-6">
-      <PageHeading title="Events">
-        {role === "participant" ? "You see public events." : "You see all events."} Times are Nuremberg time.
-      </PageHeading>
-
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Upcoming</h2>
-        {upcoming.length === 0 ? (
-          <EmptyState title="No upcoming events">There is nothing on the calendar for you right now.</EmptyState>
-        ) : (
-          upcoming.map((event) => <EventCard key={event.id} event={event} />)
-        )}
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Past</h2>
-        {past.length === 0 ? (
-          <EmptyState title="No past events" />
-        ) : (
-          past.map((event) => <EventCard key={event.id} event={event} />)
-        )}
-      </section>
+    <div className="reveal space-y-9">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="eyebrow mb-3 text-primary">Clear a little space in your calendar</p>
+          <PageHeading title="The lineup.">
+            From first hellos to your next big idea.{" "}
+            {viewer.role === "participant" ? "Explore events open to everyone." : "Explore public and member events."}
+          </PageHeading>
+        </div>
+        <div className="hidden size-20 rotate-6 items-center justify-center rounded-2xl bg-[#d5f566] text-[#343c22] sm:flex">
+          <CalendarDaysIcon className="size-9" strokeWidth={1.5} />
+        </div>
+      </div>
+      <EventExplorer events={visibleEvents(data)} personId={viewer.id} calendar />
     </div>
   );
 }
