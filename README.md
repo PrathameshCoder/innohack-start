@@ -60,6 +60,12 @@ These are our own ideas, not yet confirmed with START. They work in the local de
 The look follows [startnuremberg.com](https://startnuremberg.com/) (typeface, colours,
 motion). No logo or image is taken from it, and this is not an official START product.
 
+### Voice rooms (optional)
+
+The **Community** page has three voice rooms: Idea corner, Find a co-founder and Pitch
+warm-up. They are switched off until a LiveKit setting is added. No Docker is needed:
+follow [LIVEKIT.md](LIVEKIT.md).
+
 ## What works and what does not
 
 | Works                                               | Not built yet                  |

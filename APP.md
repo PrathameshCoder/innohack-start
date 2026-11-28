@@ -46,6 +46,7 @@ node checks/build-output.mjs
 | Demo data         | Saving and reset work, damaged data is reported, sample data holds no personal details.                                                                                           |
 | Calendar          | The `.ics` file and Google link are at the right Europe/Berlin time in winter, summer and on clock-change days, whatever time zone the device uses. **Our samples, unconfirmed.** |
 | START features    | Handover and rerun, pitch room and ask-and-offer matching follow their rules. **Our ideas, unconfirmed.**                                                                         |
+| Voice rooms       | Voice stays off without settings, unsafe token addresses are refused, and the local token server signs microphone-only, one-room, one-hour tokens. No call is made.               |
 | Database rules    | `supabase/schema.sql`, run in a local Postgres, agrees with the app's rules and blocks the usual ways around them. It is not a test of your live Supabase project.                |
 | Secret keys       | No secret database key is in the files that get published.                                                                                                                        |
 | Slop scan         | No filler or unfinished markers in `site/`, `src/` or `public/`.                                                                                                                  |
@@ -118,6 +119,14 @@ Local demo only: they have no database tables yet, so the Supabase version hides
 | Ask and offer | everyone           | An entry has one to four skills. Open asks and offers by different people that share a skill are matched. Nobody answers their own entry; the author or an admin closes or deletes it.                                        |
 
 The rules are in `src/lib/core/features.ts` and checked by `checks/features.mjs`.
+
+## Voice rooms
+
+Three LiveKit voice rooms on the Community page, for every role. Switched off until a token
+server ID or token address is set ([LIVEKIT.md](LIVEKIT.md)). People join muted; the app
+records nothing; there is no moderation. Live voice goes beyond the first brief, which
+ruled out live chat; we added it because the team asked for it. The checks cover settings
+and the local token server, not a real call.
 
 ## Look and feel
 

@@ -35,6 +35,9 @@ jobs:
       # Without them the published app runs as the local demo.
       NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      # Voice rooms, see LIVEKIT.md. Without these they are switched off.
+      NEXT_PUBLIC_LIVEKIT_TOKEN_SERVER_ID: ${{ vars.NEXT_PUBLIC_LIVEKIT_TOKEN_SERVER_ID }}
+      NEXT_PUBLIC_LIVEKIT_TOKEN_URL: ${{ vars.NEXT_PUBLIC_LIVEKIT_TOKEN_URL }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

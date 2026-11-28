@@ -15,6 +15,7 @@ import { messageCheck } from "./messages.mjs";
 import { helperCheck } from "./event-helper.mjs";
 import { calendarCheck } from "./calendar.mjs";
 import { featureCheck } from "./features.mjs";
+import { voiceCheck } from "./voice.mjs";
 
 // The database rules run in a real Postgres, which takes a moment to start, so they
 // get their own process. A crash or a missing package counts as failed.
@@ -124,6 +125,14 @@ export function runAll() {
     lines.push(`START features: ${features.passed} of ${features.total} checks correct (our ideas, unconfirmed)`);
     lines.push(...features.problems.map((p) => `  WRONG  ${p}`));
     if (features.problems.length > 0) ok = false;
+  }
+
+  const voice = safely("Voice rooms", voiceCheck, lines);
+  if (!voice) ok = false;
+  else {
+    lines.push(`Voice rooms: ${voice.passed} of ${voice.total} setup checks correct (no call is made)`);
+    lines.push(...voice.problems.map((p) => `  WRONG  ${p}`));
+    if (voice.problems.length > 0) ok = false;
   }
 
   const database = safely("Database rules", databaseRules, lines);

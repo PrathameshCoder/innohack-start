@@ -61,6 +61,7 @@ const EXPECTED = [
   ["board.respond", {}, N, N, N],
   ["board.manage", { own: true }, Y, Y, Y],
   ["board.manage", { own: false }, Y, N, N],
+  ["voice.join", {}, Y, Y, Y],
 ];
 const ORDER = ["admin", "member", "participant"];
 

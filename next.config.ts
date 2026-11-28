@@ -14,6 +14,13 @@ if (key.startsWith("sb_secret_") || payload.includes('"service_role"')) {
   );
 }
 
+// A LiveKit API key or secret signs room tokens. It belongs on a server, never here.
+if (Object.keys(process.env).some((name) => /^NEXT_PUBLIC_LIVEKIT_.*(SECRET|API_KEY)/.test(name))) {
+  throw new Error(
+    "Remove the NEXT_PUBLIC_LIVEKIT key or secret. Only a token server ID or token address belongs here.",
+  );
+}
+
 const nextConfig: NextConfig = {
   // Plain files only: no server, no API routes, no server actions.
   output: "export",

@@ -12,6 +12,9 @@ import { messageCheck } from "./messages.mjs";
 import { helperCheck } from "./event-helper.mjs";
 import { calendarCheck } from "./calendar.mjs";
 import { featureCheck } from "./features.mjs";
+import { voiceCheck } from "./voice.mjs";
+import { voiceSettings } from "../src/lib/voice/settings.ts";
+import { signToken } from "../tools/voice-token-server.mjs";
 import { rerunEvent } from "../src/lib/core/features.ts";
 import { googleCalendarUrl, icsFile } from "../src/lib/calendar/calendar.ts";
 import { extractEvent } from "../src/lib/event-helper/extract.ts";
@@ -119,6 +122,20 @@ export function selfTest() {
   };
   if (featureCheck({ rerunEvent: keepsTicks }).problems.length === 0) {
     problems.push("a rerun that copies old ticks still passed. The features check has been weakened.");
+  }
+  // Voice settings that accept any address, and a token that hands out control.
+  const anyAddress = (id, url) => (url ? { source: "endpoint", url } : voiceSettings(id, url));
+  if (voiceCheck({ voiceSettings: anyAddress }).problems.length === 0) {
+    problems.push("voice settings that accept any address still passed. The voice check has been weakened.");
+  }
+  const tooMuch = (keys, wanted, now) => {
+    const [head, body] = signToken(keys, wanted, now).split(".");
+    const claims = JSON.parse(Buffer.from(body, "base64url").toString());
+    const changed = Buffer.from(JSON.stringify({ ...claims, video: { ...claims.video, roomAdmin: true } }));
+    return `${head}.${changed.toString("base64url")}.none`;
+  };
+  if (voiceCheck({ signToken: tooMuch }).problems.length === 0) {
+    problems.push("an unsigned token with control over rooms still passed. The voice check has been weakened.");
   }
   // Built from parts, so this file does not itself look like it holds a key.
   const madeUpKey = ["sb", "secret", "madeUpForThisTest123"].join("_");

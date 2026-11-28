@@ -31,6 +31,7 @@ export const ACTIONS = [
   "board.post",
   "board.respond",
   "board.manage",
+  "voice.join",
 ] as const;
 export type Action = (typeof ACTIONS)[number];
 
@@ -68,6 +69,7 @@ const RULES: Record<Role, Partial<Record<Action, Rule>>> = {
     "board.post": "always",
     "board.respond": "othersThings",
     "board.manage": "always",
+    "voice.join": "always",
   },
   member: {
     "event.view": "always",
@@ -88,6 +90,7 @@ const RULES: Record<Role, Partial<Record<Action, Rule>>> = {
     "board.post": "always",
     "board.respond": "othersThings",
     "board.manage": "ownThings",
+    "voice.join": "always",
   },
   participant: {
     "event.view": "publicEvents",
@@ -102,6 +105,7 @@ const RULES: Record<Role, Partial<Record<Action, Rule>>> = {
     "board.post": "always",
     "board.respond": "othersThings",
     "board.manage": "ownThings",
+    "voice.join": "always",
   },
 };
 

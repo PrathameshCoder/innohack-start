@@ -6,8 +6,9 @@ import { AddPostButton } from "@/components/add-post";
 import { PostCard } from "@/components/cards";
 import { EmptyState, Loading, PageHeading } from "@/components/states";
 import { Input } from "@/components/ui/input";
+import { VoiceRooms } from "@/components/voice-rooms";
 import { currentPerson, visiblePosts } from "@/lib/core/actions";
-import { KIND_LABELS } from "@/lib/core/permissions";
+import { KIND_LABELS, can } from "@/lib/core/permissions";
 import type { PostKind } from "@/lib/core/types";
 import { useAppData } from "@/lib/data/use-app";
 
@@ -17,7 +18,7 @@ export function CommunityView() {
   const [query, setQuery] = useState("");
   if (!snapshot) return <Loading />;
   const { data } = snapshot;
-  const { role } = currentPerson(data);
+  const { role, name } = currentPerson(data);
   const visible = visiblePosts(data);
   const posts = visible.filter(
     (post) =>
@@ -39,6 +40,7 @@ export function CommunityView() {
         </div>
         <AddPostButton role={role} />
       </div>
+      {can(role, "voice.join") ? <VoiceRooms name={name} /> : null}
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div className="flex gap-2 overflow-x-auto pb-1">
           <button
