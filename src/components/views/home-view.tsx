@@ -1,14 +1,24 @@
 ﻿"use client";
 
 import Link from "next/link";
-import { AsteriskIcon, CalendarDaysIcon, MapPinIcon, SparklesIcon } from "lucide-react";
+import {
+  AsteriskIcon,
+  CalendarDaysIcon,
+  HandshakeIcon,
+  MapPinIcon,
+  PresentationIcon,
+  SparklesIcon,
+} from "lucide-react";
 import { PostCard } from "@/components/cards";
 import { EventExplorer } from "@/components/event-explorer";
 import { CommunityArtwork } from "@/components/event-poster";
+import { Countdown, Ticker } from "@/components/hero";
 import { EmptyState, Loading } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { currentPerson, visibleEvents, visiblePosts } from "@/lib/core/actions";
-import { useAppData } from "@/lib/data/use-app";
+import { berlinToday, formatDate } from "@/lib/core/dates";
+import { visibleEntries, visiblePitches } from "@/lib/core/features";
+import { backend, useAppData } from "@/lib/data/use-app";
 import { initials } from "@/lib/event-presentation";
 
 export function HomeView() {
@@ -18,6 +28,8 @@ export function HomeView() {
   const viewer = currentPerson(data);
   const events = visibleEvents(data);
   const latest = visiblePosts(data).slice(0, 3);
+  const upcoming = events.filter((event) => event.date >= berlinToday());
+  const next = upcoming[0];
 
   return (
     <div className="space-y-14 sm:space-y-20">
@@ -81,6 +93,45 @@ export function HomeView() {
         <CommunityArtwork />
       </section>
 
+      {backend.mode === "demo" ? (
+        <section aria-label="Community spaces" className="grid gap-5 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:col-span-2">
+            {[
+              {
+                href: "/pitches",
+                title: "Ideas deserve a stage.",
+                label: "Pitch room",
+                note: `${visiblePitches(data).length} pitches to explore`,
+                icon: PresentationIcon,
+              },
+              {
+                href: "/board",
+                title: "Good things take a team.",
+                label: "Ask and offer",
+                note: `${visibleEntries(data).filter((entry) => entry.open).length} open asks and offers`,
+                icon: HandshakeIcon,
+              },
+            ].map(({ href, title, label, note, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                className="group flex flex-col justify-between gap-5 rounded-2xl border bg-card p-6 transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Icon className="size-8 text-primary" strokeWidth={1.5} />
+                <div>
+                  <p className="eyebrow text-primary">{label}</p>
+                  <h2 className="mt-3 text-2xl font-bold tracking-tight">{title}</h2>
+                  <p className="mt-3 text-sm text-muted-foreground">{note}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+          {next ? <Countdown event={next} /> : null}
+        </section>
+      ) : next ? (
+        <Countdown event={next} />
+      ) : null}
+
       <section
         id="discover-events"
         className="reveal space-y-7"
@@ -99,7 +150,8 @@ export function HomeView() {
             Good things happen IRL.
           </span>
         </div>
-        <EventExplorer events={events} personId={viewer.id} />
+        <EventExplorer events={events} data={data} />
+        <Ticker items={upcoming.slice(0, 4).map((event) => `${event.title} · ${formatDate(event.date)}`)} />
       </section>
 
       <section className="space-y-6" aria-labelledby="community-title">

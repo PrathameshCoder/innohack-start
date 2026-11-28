@@ -1,29 +1,23 @@
 "use client";
 
-import {
-  BookmarkIcon,
-  CalendarDaysIcon,
-  CalendarPlusIcon,
-  Clock3Icon,
-  ExternalLinkIcon,
-  MapPinIcon,
-  UsersIcon,
-} from "lucide-react";
+import { BookmarkIcon, CalendarDaysIcon, Clock3Icon, ExternalLinkIcon, MapPinIcon, UsersIcon } from "lucide-react";
 import { EventPoster } from "@/components/event-poster";
+import { EventControls } from "@/components/events/event-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { downloadCalendarEvent } from "@/lib/calendar";
 import { formatDate, formatTimeRange } from "@/lib/core/dates";
-import type { EventItem } from "@/lib/core/types";
+import type { AppData, EventItem } from "@/lib/core/types";
 import { eventWebsite } from "@/lib/event-presentation";
 
 export function EventDetails({
   event,
+  data,
   saved,
   onToggleSaved,
 }: {
   event: EventItem;
+  data: AppData;
   saved: boolean;
   onToggleSaved: () => void;
 }) {
@@ -68,10 +62,6 @@ export function EventDetails({
           </div>
         </dl>
         <div className="flex flex-wrap gap-3">
-          <Button className="h-11 flex-1 rounded-full px-5" onClick={() => downloadCalendarEvent(event)}>
-            <CalendarPlusIcon />
-            Add to calendar
-          </Button>
           <Button variant="outline" className="h-11 rounded-full px-5" aria-pressed={saved} onClick={onToggleSaved}>
             <BookmarkIcon fill={saved ? "currentColor" : "none"} />
             {saved ? "Saved" : "Save event"}
@@ -86,8 +76,9 @@ export function EventDetails({
           ) : null}
         </div>
         <p className="text-xs leading-relaxed text-muted-foreground">
-          Saving adds this event to your shortlist on this device. A calendar download does not register an RSVP.
+          Saving adds this event to your shortlist on this device. Use Enrol me to register your place.
         </p>
+        <EventControls event={event} data={data} />
       </div>
     </DialogContent>
   );

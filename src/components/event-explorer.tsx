@@ -19,7 +19,7 @@ import { EmptyState } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { berlinToday } from "@/lib/core/dates";
-import type { EventItem } from "@/lib/core/types";
+import type { AppData, EventItem } from "@/lib/core/types";
 import { useSavedEvents } from "@/lib/data/use-saved-events";
 import { EVENT_CATEGORIES, eventPresentation, type EventCategory } from "@/lib/event-presentation";
 import { cn } from "@/lib/utils";
@@ -34,11 +34,11 @@ const CATEGORY_ICONS = {
 
 export function EventExplorer({
   events,
-  personId,
+  data,
   calendar = false,
 }: {
   events: EventItem[];
-  personId: string;
+  data: AppData;
   calendar?: boolean;
 }) {
   const searchId = useId();
@@ -47,7 +47,7 @@ export function EventExplorer({
   const [period, setPeriod] = useState("upcoming");
   const [savedOnly, setSavedOnly] = useState(false);
   const [layout, setLayout] = useState<"grid" | "list">(calendar ? "list" : "grid");
-  const { saved, toggle } = useSavedEvents(personId);
+  const { saved, toggle } = useSavedEvents(data.currentPersonId);
   const today = berlinToday();
   const normalizedQuery = query.trim().toLowerCase();
   const categories = EVENT_CATEGORIES.filter(
@@ -177,6 +177,7 @@ export function EventExplorer({
             <EventCard
               key={event.id}
               event={event}
+              data={data}
               saved={saved.includes(event.id)}
               onToggleSaved={() => toggle(event.id)}
               layout={layout}

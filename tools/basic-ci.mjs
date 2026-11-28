@@ -30,8 +30,11 @@ function check(name, fn) {
 
 check("JSON files are valid", () => {
   for (const f of files.filter((f) => f.endsWith(".json"))) {
-    try { JSON.parse(readFileSync(f, "utf8")); }
-    catch (e) { problems.push(`${f}: not valid JSON (${e.message})`); }
+    try {
+      JSON.parse(readFileSync(f, "utf8"));
+    } catch (e) {
+      problems.push(`${f}: not valid JSON (${e.message})`);
+    }
   }
 });
 
@@ -39,7 +42,11 @@ check("No secrets in the code", () => {
   for (const f of files) {
     if (SKIP_SECRET_SCAN.has(f)) continue;
     let text;
-    try { text = readFileSync(f, "utf8"); } catch { continue; }
+    try {
+      text = readFileSync(f, "utf8");
+    } catch {
+      continue;
+    }
     text.split("\n").forEach((line, i) => {
       for (const [label, re] of SECRET_PATTERNS) {
         if (re.test(line)) problems.push(`${f}:${i + 1}: looks like a secret (${label}). Remove it and rotate it.`);
@@ -60,7 +67,8 @@ check("No .env files committed", () => {
 check(`No file over ${MAX_BYTES / 1_000_000} MB`, () => {
   for (const f of files) {
     const size = statSync(f).size;
-    if (size > MAX_BYTES) problems.push(`${f}: ${(size / 1_000_000).toFixed(1)} MB. Large files do not belong in the repo.`);
+    if (size > MAX_BYTES)
+      problems.push(`${f}: ${(size / 1_000_000).toFixed(1)} MB. Large files do not belong in the repo.`);
   }
 });
 
@@ -68,16 +76,34 @@ const base = process.env.BASE_REF;
 if (base) {
   check("Pre-PR review passed for this code", () => {
     let review;
-    try { review = readFileSync("REVIEW.md", "utf8"); }
-    catch { problems.push("REVIEW.md is missing. Run /pre-pr-review in Claude Code before opening the PR."); return; }
+    try {
+      review = readFileSync("REVIEW.md", "utf8");
+    } catch {
+      problems.push("REVIEW.md is missing. Run /pre-pr-review in Claude Code before opening the PR.");
+      return;
+    }
     const verdict = review.match(/^Verdict:\s*(\w+)/m)?.[1];
     const sha = review.match(/^Reviewed:\s*([0-9a-f]{7,40})/m)?.[1];
-    if (verdict !== "PASS") { problems.push(`REVIEW.md verdict is ${verdict ?? "missing"}, not PASS.`); return; }
-    if (!sha) { problems.push("REVIEW.md has no 'Reviewed: <sha>' line."); return; }
-    try { git(`merge-base --is-ancestor ${sha} HEAD`); }
-    catch { problems.push(`The reviewed commit ${sha.slice(0, 7)} is not part of this branch.`); return; }
-    const changed = git(`diff --name-only ${sha} HEAD`).split("\n").filter(Boolean).filter((f) => f !== "REVIEW.md");
-    if (changed.length) problems.push(`Code changed after the review: ${changed.join(", ")}. Run /pre-pr-review again.`);
+    if (verdict !== "PASS") {
+      problems.push(`REVIEW.md verdict is ${verdict ?? "missing"}, not PASS.`);
+      return;
+    }
+    if (!sha) {
+      problems.push("REVIEW.md has no 'Reviewed: <sha>' line.");
+      return;
+    }
+    try {
+      git(`merge-base --is-ancestor ${sha} HEAD`);
+    } catch {
+      problems.push(`The reviewed commit ${sha.slice(0, 7)} is not part of this branch.`);
+      return;
+    }
+    const changed = git(`diff --name-only ${sha} HEAD`)
+      .split("\n")
+      .filter(Boolean)
+      .filter((f) => f !== "REVIEW.md");
+    if (changed.length)
+      problems.push(`Code changed after the review: ${changed.join(", ")}. Run /pre-pr-review again.`);
   });
 }
 

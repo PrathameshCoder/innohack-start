@@ -1,144 +1,123 @@
-# Anti-slop starter kit
+# START Hub
 
-AI makes it easy to build something that looks finished and is wrong. This kit is a tiny
-business helper that cannot go live while it is wrong: every change runs the checks, and
-only a change that passes them is deployed.
+A demo-only community hub prototype for START Nuremberg, a student start-up initiative.
+It is a hackathon project, not an official START service. All sample data is made up.
 
-You need a GitHub account. You do not need to install anything for steps 1 to 5.
+## Run the demo
 
-## What is in the box
+You need [Git](https://git-scm.com/downloads) and [Node.js](https://nodejs.org/) 22.18 or
+newer. Check your version with `node --version`.
 
-| Part | Where | What it does |
-| --- | --- | --- |
-| The helper | `site/` | A quote calculator for a painting business. `site/quote.js` holds the rules. |
-| The real cases | `cases/cases.json` | Jobs with the answer the owner confirmed. |
-| The checks | `checks/` | Run every case, scan the site for filler and leftovers, catch a changed answer, and test themselves. |
-| The pipeline | `.github/workflows/pipeline.yml` | Runs the checks on every change. Deploys only when they pass. |
-| The hook | `.claude/settings.json` | Makes Claude Code run the checks after every edit and before it says "done". |
-| The rules | `CLAUDE.md` | What Claude must and must not do in this project. |
+```
+git clone https://github.com/PrathameshCoder/innohack-start.git
+cd innohack-start
+npm ci
+npm run dev
+```
 
-## Step 1: make it yours (2 minutes)
+Open [http://localhost:3000](http://localhost:3000). If the terminal prints a different
+address, use that one. Stop the app with `Ctrl+C`.
 
-1. Click **Use this template**, then **Create a new repository**.
-2. Give it a name, keep it **Public**, click **Create repository**.
+No account, database or key is needed. The demo saves its data in your browser.
 
-## Step 2: watch the pipeline (2 minutes)
+## Try it
 
-1. Open the **Actions** tab of your new repository.
-2. Open the run called **Pipeline**. The **Checks** job turns green.
-3. Click **Checks**, then **Run every check**, and read the output: 4 of 4 cases correct.
-4. **Go live** is grey for now. It is skipped until you switch the site on in step 3.
+The app opens on a login page with three demo accounts, one each for **Admin**, **Member**
+and **Participant**. Press **Log in** next to one of them. The details are made up, live in
+[`src/lib/core/demo-accounts.ts`](src/lib/core/demo-accounts.ts) and protect nothing.
 
-If there is no run yet, click **Pipeline** on the left, then **Run workflow**.
+Each browser tab logs in separately, so two tabs can show two roles at once. The menu holds
+the pages, **Log out** and the theme switch. On a phone or a narrow window, open it with the
+button at the top left.
 
-## Step 3: go live (3 minutes)
+1. As **Participant**, open **Events**, press **Show details**, then **Enrol me**. The count
+   goes up and a confirmation email is shown. It is simulated: nothing is sent. From there,
+   or from the details, use **Add to Google Calendar** or **Download .ics**.
+2. As **Member**, press **Add event**. You can edit the events you made, such as Founder
+   Breakfast, but not other people's.
+3. As **Admin**, open **Event helper**, press **Use sample notes**, then **Read notes**.
+   Check the facts, press **Publish event** and copy the WhatsApp message, email and social
+   caption. It is a simulated helper with no live AI.
+4. Still as **Admin**, edit or delete any event, and open **Roles** to change what a person
+   may do.
+5. Open **Community** and press **Add post**. You can add a picture. A participant can only
+   ask a question.
+6. Press your name at the bottom of the menu to edit your profile.
+7. Press **Reset demo** to get the sample data back.
 
-1. Open **Settings**, then **Pages**.
-2. Under **Source**, choose **GitHub Actions**.
-3. Go back to **Actions**, open **Pipeline**, click **Run workflow**.
-4. **Go live** now runs. When it is green, open the link shown on that job. That is your live helper.
+### The three START features
 
-## Step 4: break it on purpose (5 minutes)
+These are our own ideas, not yet confirmed with START. They work in the local demo only.
 
-1. Open `site/quote.js` and click the pencil.
-2. Change `VAT_RATE = 0.19` to `VAT_RATE = 0.91`. Click **Commit changes**.
-3. Open **Actions**. **Checks** turns red, and nothing after it runs.
-4. Reload your live helper. It still shows the right totals: the wrong version never went live.
-5. Change it back to `0.19` and commit. Green again, and deployed.
+- **Run it again** (admin or member): open **Events**, scroll to **Past**, press **Run it
+  again** on Welcome Evening and choose a new date. The checklist comes along unticked and
+  the lessons from last time are shown.
+- **Pitch room**: post a pitch, tick off preparation steps, and as a member give scored
+  feedback. A participant sees only their own pitch. The preparation list is our suggestion,
+  not official competition rules.
+- **Ask and offer**: say what you need or can do. Entries that share a skill are matched.
 
-## Step 5: a new rule starts as a case (6 minutes)
+The look follows [startnuremberg.com](https://startnuremberg.com/) (typeface, colours,
+motion). No logo or image is taken from it, and this is not an official START product.
 
-The owner tells you: "Jobs over 100 m² get 10% off the labour."
+## What works and what does not
 
-1. Open `cases/cases.json`, click the pencil, and add this case before the final `]`.
-   Put a comma after the `}` of the case above it.
+| Works                                               | Not built yet                  |
+| --------------------------------------------------- | ------------------------------ |
+| Demo login and logout, role permissions             | Replying to posts              |
+| Event helper that drafts announcements (admin)      | Sending real email or messages |
+| Event details, add and edit, delete (admin)         |                                |
+| Google Calendar link and `.ics` download            |                                |
+| Enrolling, with a count of who is going             |                                |
+| Simulated confirmation email                        |                                |
+| Community posts, questions, announcements, pictures |                                |
+| Sidebar, light and dark theme, profile              |                                |
+| Optional real accounts with Supabase (see below)    |                                |
 
-   ```json
-   {
-     "name": "Big job: 10% off labour over 100 m²",
-     "input": { "areaM2": 120, "coats": 1, "distanceKm": 0 },
-     "expected": { "net": 1350.0, "vat": 256.5, "gross": 1606.5 },
-     "confirmedBy": "Owner, said in the interview"
-   }
-   ```
+The role permissions are our assumption until START confirms them. The Supabase database
+rules are tested locally. The Supabase version has not been tried against a real Supabase
+project.
 
-2. Commit. The pipeline turns red: 4 of 5 correct. The helper does not know the rule yet.
-3. Now teach it. In `site/quote.js`, replace the line that starts with `const labourCents` with:
+## Optional: real accounts
 
-   ```js
-   const fullLabourCents = Math.round(areaM2 * RATE_PER_M2_CENTS * coats);
-   const labourCents = areaM2 > 100 ? Math.round(fullLabourCents * 0.9) : fullLabourCents;
-   ```
+With two Supabase settings in `.env.local`, the app uses real accounts instead of the
+demo logins. Follow [SUPABASE.md](SUPABASE.md). Use test
+addresses and made-up names.
 
-4. Commit. 5 of 5 correct, and the new rule is live.
+## Before you push
 
-With Claude Code you skip step 3: you say "make the new case pass" and Claude writes it.
-The case is what keeps Claude honest.
-
-## Step 6: the hook, with Claude Code
-
-This step needs Claude Code and Node.js on your laptop.
-
-1. Clone your repository and open it in Claude Code.
-2. Ask for a change, for example: "Add a rule: weekend jobs cost 20% more."
-3. Watch what happens. After every edit the hook runs the checks. If Claude tries to finish
-   while a check is red, the hook sends it back to work with the failure in front of it.
-4. Claude will ask you for a confirmed case, because `CLAUDE.md` tells it not to invent one.
-
-Run the checks yourself at any time:
+Run these after `npm ci`:
 
 ```
 node checks/all.mjs
+npm run lint
+npm run typecheck
+npm run build
+node checks/build-output.mjs
 ```
 
-## Use it for your own business
-
-1. Replace the rules in `site/quote.js` and the page in `site/` with your own helper.
-2. Replace the cases in `cases/cases.json` with real cases from your business. Aim for five.
-   Each one needs an answer the business confirmed, and who confirmed it.
-3. The kit will not let the four painting cases vanish without a word. Say that you retired
-   them: replace the content of `cases/retired.json` with this.
-
-   ```json
-   [
-     { "name": "Standard job: living room, two coats, nearby", "agreedBy": "Our team: sample case, not our business" },
-     { "name": "Small job: the minimum order applies", "agreedBy": "Our team: sample case, not our business" },
-     { "name": "Far away: travel is charged beyond 10 km", "agreedBy": "Our team: sample case, not our business" },
-     { "name": "Exactly at the free travel limit: no travel charge", "agreedBy": "Our team: sample case, not our business" }
-   ]
-   ```
-
-4. Keep the checks, the hook and the pipeline. Add checks; do not remove them.
-5. Fill in `PITCH.md` as you go.
-
-## What the checks refuse
-
-| Line in the output | What it means | What to do |
-| --- | --- | --- |
-| `WRONG` | A case gives a different answer from the one the business confirmed. | Fix the helper, not the case. |
-| `MOVED` | A confirmed answer changed with no new confirmation, or a case vanished. | Put it back, or say who confirmed the change. |
-| `SLOP` | Filler or an unfinished marker is on a page a customer sees. | Finish the text or remove it. |
-| `BROKEN` | A check was weakened or crashed. | Repair the check. A check that cannot fail proves nothing. |
+Every push to `main` runs the checks on GitHub. A change that fails them is not published.
+Publishing also needs GitHub Pages switched on: **Settings**, **Pages**, **Source**,
+**GitHub Actions**.
 
 ## When something goes wrong
 
-- **"cases/cases.json is not valid JSON"**: a comma is missing between two cases, or there is one
-  too many after the last one. The message gives the line.
-- **No run in the Actions tab**: click **Pipeline** on the left, then **Run workflow**.
-- **Go live stays grey**: the site is switched off. Do step 3. If **Pages** offers no
-  **GitHub Actions** source, the repository is private: make it public in **Settings**.
-- **Checks are red and you do not know why**: open the run, click **Checks**, then
-  **Run every check**. Every problem is one line that says what is wrong.
-- **The hook does nothing in Claude Code**: it needs Node.js. Run `node --version`. Then run
-  `node checks/all.mjs` yourself; the pipeline runs the same checks either way.
+| What you see                                              | What to do                                                       |
+| --------------------------------------------------------- | ---------------------------------------------------------------- |
+| `the database rules check did not finish`                 | Run `npm ci`, then the checks again.                             |
+| An error about `.ts` files or an unsupported Node version | Install Node.js 22.18 or newer.                                  |
+| No demo accounts on the login page                        | Empty the two lines in `.env.local`, then restart `npm run dev`. |
+| Old sample data, or a member cannot edit any event        | Log in and press **Reset demo** in the menu.                     |
 
-## What this kit does not do
+## More
 
-- It does not call an AI model while the helper runs. If your helper does, keep the key off
-  the page and out of the repository.
-- The slop scan only finds known markers. It does not judge whether your text is good.
-- The cases only prove what they cover. A rule with no case is unchecked.
+| File                       | What it holds                                                             |
+| -------------------------- | ------------------------------------------------------------------------- |
+| [APP.md](APP.md)           | How the app is built, the checks and the role table.                      |
+| [SUPABASE.md](SUPABASE.md) | Setting up login and the database.                                        |
+| [KIT.md](KIT.md)           | The original notes of the anti-slop starter kit this project is built on. |
+| [CLAUDE.md](CLAUDE.md)     | Rules for Claude Code. It still describes the kit's painting example.     |
 
 ## Licence
 
-MIT. See `LICENSE`. Copy it, change it, use it for your own projects.
+MIT. See [LICENSE](LICENSE).

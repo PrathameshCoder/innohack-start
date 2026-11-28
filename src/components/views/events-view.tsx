@@ -1,13 +1,18 @@
 ﻿"use client";
 
-import { CalendarDaysIcon } from "lucide-react";
+import { useState } from "react";
+import { CalendarDaysIcon, PlusIcon } from "lucide-react";
 import { EventExplorer } from "@/components/event-explorer";
+import { EventDialog } from "@/components/events/event-form";
+import { Button } from "@/components/ui/button";
 import { Loading, PageHeading } from "@/components/states";
 import { currentPerson, visibleEvents } from "@/lib/core/actions";
+import { can } from "@/lib/core/permissions";
 import { useAppData } from "@/lib/data/use-app";
 
 export function EventsView() {
   const snapshot = useAppData();
+  const [adding, setAdding] = useState(false);
   if (!snapshot) return <Loading />;
   const { data } = snapshot;
   const viewer = currentPerson(data);
@@ -25,7 +30,14 @@ export function EventsView() {
           <CalendarDaysIcon className="size-9" strokeWidth={1.5} />
         </div>
       </div>
-      <EventExplorer events={visibleEvents(data)} personId={viewer.id} calendar />
+      {can(viewer.role, "event.create") ? (
+        <Button className="h-12 rounded-full px-6" onClick={() => setAdding(true)}>
+          <PlusIcon />
+          Add event
+        </Button>
+      ) : null}
+      <EventExplorer events={visibleEvents(data)} data={data} calendar />
+      {can(viewer.role, "event.create") ? <EventDialog event={null} open={adding} onOpenChange={setAdding} /> : null}
     </div>
   );
 }

@@ -55,6 +55,18 @@ create table if not exists public.replies (
   created_at timestamptz not null default now()
 );
 
+-- Added after the first version, so a database that already exists gets them too.
+alter table public.posts add column if not exists image text;
+alter table public.posts drop constraint if exists posts_image_check;
+alter table public.posts add constraint posts_image_check check (
+  image is null
+  or (char_length(image) <= 400000 and image ~ '^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$')
+);
+alter table public.events drop constraint if exists events_link_length;
+alter table public.events add constraint events_link_length check (link is null or char_length(link) <= 500);
+alter table public.events drop constraint if exists events_end_after_start;
+alter table public.events add constraint events_end_after_start check (end_time is null or end_time > start_time);
+
 -- ---------------------------------------------------------------- functions
 
 -- The role of the person asking. "security definer" lets the rules below read it
@@ -144,7 +156,10 @@ grant usage on schema public to authenticated;
 grant select on public.profiles to authenticated;
 -- Only these two columns: nobody can give themselves a role.
 grant update (name, about) on public.profiles to authenticated;
-grant select, insert, update, delete on public.events to authenticated;
+grant select, delete on public.events to authenticated;
+-- Not created_by: it is always the person who made the event, and cannot be changed.
+grant insert (title, date, start_time, end_time, place, link, description, visibility) on public.events to authenticated;
+grant update (title, date, start_time, end_time, place, link, description, visibility) on public.events to authenticated;
 grant select, insert, delete on public.rsvps to authenticated;
 grant select, insert, update, delete on public.posts to authenticated;
 grant select, insert, delete on public.replies to authenticated;
@@ -174,12 +189,17 @@ create policy "see events your role allows" on public.events
   );
 
 drop policy if exists "admins create events" on public.events;
-create policy "admins create events" on public.events
-  for insert to authenticated with check (public.my_role() = 'admin');
+drop policy if exists "admins and members create events" on public.events;
+create policy "admins and members create events" on public.events
+  for insert to authenticated
+  with check (public.my_role() in ('admin', 'member') and created_by = auth.uid());
 
 drop policy if exists "admins edit events" on public.events;
-create policy "admins edit events" on public.events
-  for update to authenticated using (public.my_role() = 'admin') with check (public.my_role() = 'admin');
+drop policy if exists "admins edit any event, members their own" on public.events;
+create policy "admins edit any event, members their own" on public.events
+  for update to authenticated
+  using (public.my_role() = 'admin' or (public.my_role() = 'member' and created_by = auth.uid()))
+  with check (public.my_role() = 'admin' or (public.my_role() = 'member' and created_by = auth.uid()));
 
 drop policy if exists "admins delete events" on public.events;
 create policy "admins delete events" on public.events

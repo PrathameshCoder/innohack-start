@@ -1,9 +1,14 @@
 // Shared loading, empty and no-access states.
 import type { ReactNode } from "react";
 
-export function PageHeading({ title, children }: { title: string; children?: ReactNode }) {
+export function Eyebrow({ children }: { children: ReactNode }) {
+  return <p className="eyebrow mb-3 text-primary">{children}</p>;
+}
+
+export function PageHeading({ title, eyebrow, children }: { title: string; eyebrow?: string; children?: ReactNode }) {
   return (
     <div>
+      {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
       <h1 className="text-4xl font-bold tracking-[-0.055em] sm:text-6xl">{title}</h1>
       {children ? <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">{children}</p> : null}
     </div>

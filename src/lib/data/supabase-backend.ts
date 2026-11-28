@@ -1,7 +1,7 @@
 // Online mode: accounts and a shared database on Supabase. What each person may
 // read and write is decided by the database rules in supabase/schema.sql.
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { ActionError, cleanPost, cleanProfile } from "../core/validation.ts";
+import { ActionError, cleanEvent, cleanPost, cleanProfile, type EventInput } from "../core/validation.ts";
 import type { AppState, OnlineBackend } from "./backend.ts";
 import { COLUMNS, toAppData, type Rows } from "./rows.ts";
 
@@ -17,7 +17,14 @@ function explain(error: DatabaseError): string {
   if (["42P01", "PGRST202", "PGRST205"].includes(error.code ?? "")) return NOT_SET_UP;
   if (error.code === "42501") return "Your role is not allowed to do that.";
   if (/fetch|network/i.test(error.message)) return "The server cannot be reached. Check your connection.";
+  // A column the newest version of the app expects is missing.
+  if (["42703", "PGRST204"].includes(error.code ?? "")) return NOT_SET_UP;
   return error.message;
+}
+
+function eventColumns(input: EventInput) {
+  const { startTime, endTime, ...rest } = cleanEvent(input);
+  return { ...rest, start_time: startTime, end_time: endTime };
 }
 
 export function createSupabaseBackend(url: string, key: string): OnlineBackend {
@@ -136,6 +143,34 @@ export function createSupabaseBackend(url: string, key: string): OnlineBackend {
     retry() {
       publish({ status: "loading" });
       void load();
+    },
+    async saveEvent(id, input) {
+      const events = connection().from("events");
+      if (id === null) {
+        check((await events.insert(eventColumns(input))).error);
+      } else {
+        const { data, error } = await events.update(eventColumns(input)).eq("id", id).select("id");
+        check(error);
+        // The database rules hide the row from people who may not change it.
+        if (!data?.length) throw new ActionError("Only an admin or the person who made this event can edit it.");
+      }
+      await load(true);
+    },
+    async deleteEvent(id) {
+      const { data, error } = await connection().from("events").delete().eq("id", id).select("id");
+      check(error);
+      if (!data?.length) throw new ActionError("Only an admin can delete events.");
+      await load(true);
+    },
+    async setEnrolled(eventId, going) {
+      if (!user) throw new ActionError("Please log in again.");
+      const rsvps = connection().from("rsvps");
+      const { error } = going
+        ? await rsvps.insert({ event_id: eventId })
+        : await rsvps.delete().eq("event_id", eventId).eq("user_id", user.id);
+      // 23505: already enrolled, which is what was asked for.
+      if (error?.code !== "23505") check(error);
+      await load(true);
     },
     async createPost(input) {
       const { error } = await connection().from("posts").insert(cleanPost(input));

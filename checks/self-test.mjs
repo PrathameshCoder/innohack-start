@@ -8,6 +8,15 @@ import { permissionCheck } from "./permissions.mjs";
 import { demoCheck } from "./demo-data.mjs";
 import { buildCheck } from "./build-output.mjs";
 import { findSecretKeys } from "./secrets.mjs";
+import { messageCheck } from "./messages.mjs";
+import { helperCheck } from "./event-helper.mjs";
+import { calendarCheck } from "./calendar.mjs";
+import { featureCheck } from "./features.mjs";
+import { rerunEvent } from "../src/lib/core/features.ts";
+import { googleCalendarUrl, icsFile } from "../src/lib/calendar/calendar.ts";
+import { extractEvent } from "../src/lib/event-helper/extract.ts";
+import { writeMessages } from "../src/lib/event-helper/messages.ts";
+import { confirmationEmail } from "../src/lib/core/email.ts";
 import { createStore } from "../src/lib/data/store.ts";
 
 export function selfTest() {
@@ -43,6 +52,73 @@ export function selfTest() {
   });
   if (permissionCheck({ createPost: anyoneWrites }).problems.length === 0) {
     problems.push("letting anyone publish anything still passed. The permission check has been weakened.");
+  }
+  const anyoneEdits = (data, id, input, newId) => ({
+    ...data,
+    events: id
+      ? data.events.map((e) => (e.id === id ? { ...e, ...input } : e))
+      : [...data.events, { ...input, id: newId, rsvps: [], createdBy: data.currentPersonId }],
+  });
+  if (permissionCheck({ saveEvent: anyoneEdits }).problems.length === 0) {
+    problems.push("letting anyone edit any event still passed. The permission check has been weakened.");
+  }
+  const forgetsThePlace = (event, name, to) => {
+    const email = confirmationEmail(event, name, to);
+    return { ...email, body: email.body.replace(event.place, "") };
+  };
+  if (messageCheck(forgetsThePlace).problems.length === 0) {
+    problems.push("an email without the place still passed. The messages check has been weakened.");
+  }
+  const guesses = (notes, today) => {
+    const result = extractEvent(notes, today);
+    return { ...result, facts: { ...result.facts, place: result.facts.place ?? "Nuremberg" } };
+  };
+  if (helperCheck({ extract: guesses }).problems.length === 0) {
+    problems.push("a helper that invents a place still passed. The event helper check has been weakened.");
+  }
+  const silent = (notes, today) => ({ ...extractEvent(notes, today), issues: [] });
+  if (helperCheck({ extract: silent }).problems.length === 0) {
+    problems.push("a helper that flags nothing still passed. The event helper check has been weakened.");
+  }
+  const dropsTheTime = (facts) => {
+    const messages = writeMessages(facts);
+    return { ...messages, caption: messages.caption.replace(facts.startTime, "") };
+  };
+  if (helperCheck({ write: dropsTheTime }).problems.length === 0) {
+    problems.push("a caption without the time still passed. The event helper check has been weakened.");
+  }
+  // A writer that forgets summer time and always takes one hour off.
+  const alwaysWinter = (event, now) =>
+    icsFile(event, now).replace(
+      /DTSTART:\S+/,
+      `DTSTART:${new Date(Date.parse(`${event.date}T${event.startTime}:00Z`) - 3_600_000)
+        .toISOString()
+        .replace(/[-:]|\.\d{3}/g, "")}`,
+    );
+  if (calendarCheck({ ics: alwaysWinter }).problems.length === 0) {
+    problems.push("a calendar file that ignores summer time still passed. The calendar check has been weakened.");
+  }
+  const noZone = (event) => googleCalendarUrl(event).replace(/&ctz=[^&]+/, "");
+  if (calendarCheck({ google: noZone }).problems.length === 0) {
+    problems.push("a Google link without a time zone still passed. The calendar check has been weakened.");
+  }
+  // Feedback that skips every rule, and a rerun that keeps the old ticks.
+  const anyFeedback = (data, pitchId, input, id) => ({
+    ...data,
+    pitches: data.pitches.map((p) =>
+      p.id === pitchId ? { ...p, feedback: [...p.feedback, { ...input, id, authorId: data.currentPersonId }] } : p,
+    ),
+  });
+  if (featureCheck({ giveFeedback: anyFeedback }).problems.length === 0) {
+    problems.push("feedback without any rules still passed. The features check has been weakened.");
+  }
+  const keepsTicks = (data, sourceId, input, id) => {
+    const next = rerunEvent(data, sourceId, input, id);
+    const source = data.events.find((e) => e.id === sourceId);
+    return { ...next, events: next.events.map((e) => (e.id === id ? { ...e, handover: source.handover } : e)) };
+  };
+  if (featureCheck({ rerunEvent: keepsTicks }).problems.length === 0) {
+    problems.push("a rerun that copies old ticks still passed. The features check has been weakened.");
   }
   // Built from parts, so this file does not itself look like it holds a key.
   const madeUpKey = ["sb", "secret", "madeUpForThisTest123"].join("_");

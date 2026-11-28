@@ -31,8 +31,9 @@ type Loose = Record<string, unknown>;
 const isObject = (value: unknown): value is Loose => typeof value === "object" && value !== null;
 const hasStrings = (value: unknown, keys: string[]) =>
   isObject(value) && keys.every((key) => typeof value[key] === "string");
-const isList = (value: unknown, test: (item: unknown) => boolean) =>
-  Array.isArray(value) && value.every(test);
+const isList = (value: unknown, test: (item: unknown) => boolean) => Array.isArray(value) && value.every(test);
+// Data saved by an earlier version of the app does not have these fields.
+const isOptionalString = (value: unknown) => value === undefined || value === null || typeof value === "string";
 
 export function isAppData(value: unknown): value is AppData {
   if (!isObject(value) || value.version !== 1) return false;
@@ -44,16 +45,39 @@ export function isAppData(value: unknown): value is AppData {
     value.events,
     (e) =>
       hasStrings(e, ["id", "title", "date", "startTime", "place", "description", "visibility"]) &&
+      isOptionalString((e as Loose).createdBy) &&
       isList((e as Loose).rsvps, (id) => typeof id === "string"),
   );
   const postsOk = isList(
     value.posts,
     (p) =>
       hasStrings(p, ["id", "kind", "title", "body", "authorId", "createdAt"]) &&
+      isOptionalString((p as Loose).image) &&
       isList((p as Loose).replies, (r) => hasStrings(r, ["id", "authorId", "body", "createdAt"])),
   );
-  if (!peopleOk || !eventsOk || !postsOk) return false;
+  const pitchesOk = isList(
+    value.pitches,
+    (p) =>
+      hasStrings(p, ["id", "team", "oneLiner", "problem", "stage", "authorId", "createdAt"]) &&
+      isList((p as Loose).ready, (r) => typeof r === "string") &&
+      isList((p as Loose).feedback, (f) => hasStrings(f, ["id", "authorId", "strength", "improve", "createdAt"])),
+  );
+  const boardOk = isList(
+    value.board,
+    (b) =>
+      hasStrings(b, ["id", "kind", "title", "details", "authorId", "createdAt"]) &&
+      isList((b as Loose).tags, (t) => typeof t === "string") &&
+      isList((b as Loose).responses, (r) => typeof r === "string"),
+  );
+  if (!peopleOk || !eventsOk || !postsOk || !pitchesOk || !boardOk) return false;
   return (value.people as Loose[]).some((p) => p.id === value.currentPersonId);
+}
+
+// Data saved before the pitch room and the board existed gets their sample entries.
+function upgrade(saved: unknown): unknown {
+  if (!isObject(saved)) return saved;
+  const { pitches, board } = createSampleData();
+  return { ...saved, pitches: saved.pitches ?? pitches, board: saved.board ?? board };
 }
 
 export function createStore(getStorage: () => StorageLike | null): DataStore {
@@ -80,7 +104,7 @@ export function createStore(getStorage: () => StorageLike | null): DataStore {
       }
       if (text === null) return write(createSampleData());
       try {
-        const parsed: unknown = JSON.parse(text);
+        const parsed = upgrade(JSON.parse(text));
         if (isAppData(parsed)) return { data: parsed, problem: null };
       } catch {
         // Falls through: the saved text is not JSON.

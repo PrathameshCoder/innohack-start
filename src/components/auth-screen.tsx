@@ -1,6 +1,6 @@
 "use client";
 
-// Log in and create account. Shown only when the app is built with Supabase settings.
+// Demo accounts and Supabase sign-in share the same form and account state.
 import { useState } from "react";
 import { CommunityArtwork } from "@/components/event-poster";
 import { Field, FormError, useSubmit } from "@/components/form";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { LIMITS } from "@/lib/core/validation";
+import { DEMO_ACCOUNTS } from "@/lib/core/demo-accounts";
 import { backend } from "@/lib/data/use-app";
 
 const MIN_PASSWORD = 8;
@@ -19,14 +20,14 @@ export function AuthScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [notice, setNotice] = useState("");
-  const creating = mode === "create";
+  const online = backend.mode === "online";
+  const creating = online && mode === "create";
 
   const { busy, error, setError, onSubmit } = useSubmit(async () => {
-    if (backend.mode !== "online") return;
     setNotice("");
     if (!creating) {
       await backend.signIn(email, password);
-    } else if ((await backend.signUp(name, email, password)) === "confirm-email") {
+    } else if (backend.mode === "online" && (await backend.signUp(name, email, password)) === "confirm-email") {
       setMode("login");
       setPassword("");
       setNotice("Check your email and confirm your account, then log in.");
@@ -58,20 +59,22 @@ export function AuthScreen() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-1 rounded-full bg-muted p-1.5">
-          {(["login", "create"] as const).map((option) => (
-            <Button
-              key={option}
-              type="button"
-              variant={mode === option ? "default" : "ghost"}
-              className="h-10 rounded-full"
-              aria-pressed={mode === option}
-              onClick={() => choose(option)}
-            >
-              {option === "login" ? "Log in" : "Create account"}
-            </Button>
-          ))}
-        </div>
+        {online ? (
+          <div className="grid grid-cols-2 gap-1 rounded-full bg-muted p-1.5">
+            {(["login", "create"] as const).map((option) => (
+              <Button
+                key={option}
+                type="button"
+                variant={mode === option ? "default" : "ghost"}
+                className="h-10 rounded-full"
+                aria-pressed={mode === option}
+                onClick={() => choose(option)}
+              >
+                {option === "login" ? "Log in" : "Create account"}
+              </Button>
+            ))}
+          </div>
+        ) : null}
 
         {notice ? (
           <p role="status" className="rounded-lg border p-3 text-sm">
@@ -132,6 +135,33 @@ export function AuthScreen() {
           <p className="text-xs text-muted-foreground">
             New accounts start as Participant. An admin can give you more rights.
           </p>
+        ) : null}
+        {!online ? (
+          <section aria-labelledby="demo-accounts" className="space-y-3">
+            <h2 id="demo-accounts" className="font-semibold">
+              Try a demo account
+            </h2>
+            <div className="grid grid-cols-3 gap-2">
+              {DEMO_ACCOUNTS.map((account) => (
+                <Button
+                  key={account.email}
+                  variant="outline"
+                  className="h-11 rounded-full"
+                  aria-label={`Log in as ${account.label}`}
+                  onClick={() => {
+                    void backend
+                      .signIn(account.email, account.password)
+                      .catch((problem: Error) => setError(problem.message));
+                  }}
+                >
+                  {account.label}
+                </Button>
+              ))}
+            </div>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              These made-up accounts demonstrate each role. They protect nothing. Changes stay in this browser.
+            </p>
+          </section>
         ) : null}
         <p className="text-sm leading-relaxed text-muted-foreground">
           This is a test app. Use a made-up name and a password you use nowhere else.

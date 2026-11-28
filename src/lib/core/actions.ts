@@ -1,7 +1,16 @@
 // Reading and changing app data. Permissions are enforced here, not only in the
 // buttons. With a database, supabase/schema.sql enforces the same rules on the server.
-import { ROLES, can, canCreate } from "./permissions.ts";
-import { ActionError, cleanPost, cleanProfile, type NewPost, type ProfileChange } from "./validation.ts";
+import { berlinToday } from "./dates.ts";
+import { ROLES, can, canCreate, canEditEvent } from "./permissions.ts";
+import {
+  ActionError,
+  cleanEvent,
+  cleanPost,
+  cleanProfile,
+  type EventInput,
+  type NewPost,
+  type ProfileChange,
+} from "./validation.ts";
 import type { AppData, EventItem, Person, Post, Role } from "./types.ts";
 
 export { ActionError };
@@ -30,12 +39,45 @@ export function visiblePosts(data: AppData): Post[] {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-// The demo role switcher: look at the app as another sample person.
+// Look at the app as another person. Used after logging in.
 export function viewAs(data: AppData, personId: string): AppData {
   if (!data.people.some((p) => p.id === personId)) {
     throw new ActionError("That demo person does not exist.");
   }
   return { ...data, currentPersonId: personId };
+}
+
+// id is null for a new event. newId is only used then.
+export function saveEvent(data: AppData, id: string | null, input: EventInput, newId: string): AppData {
+  const me = currentPerson(data);
+  if (id === null) {
+    if (!can(me.role, "event.create")) throw new ActionError("Your role is not allowed to create events.");
+    const event: EventItem = { ...cleanEvent(input), id: newId, rsvps: [], createdBy: me.id };
+    return { ...data, events: [...data.events, event] };
+  }
+  const old = data.events.find((e) => e.id === id);
+  if (!old) throw new ActionError("That event no longer exists.");
+  if (!canEditEvent(me, old)) throw new ActionError("Only an admin or the person who made this event can edit it.");
+  // Who made it and who is going stay as they were.
+  const event: EventItem = { ...old, ...cleanEvent(input) };
+  return { ...data, events: data.events.map((e) => (e.id === id ? event : e)) };
+}
+
+export function deleteEvent(data: AppData, id: string): AppData {
+  if (!can(currentPerson(data).role, "event.delete")) throw new ActionError("Only an admin can delete events.");
+  if (!data.events.some((e) => e.id === id)) throw new ActionError("That event no longer exists.");
+  return { ...data, events: data.events.filter((e) => e.id !== id) };
+}
+
+// Enrol or withdraw. People only ever change their own place.
+export function setEnrolled(data: AppData, eventId: string, going: boolean, today: string = berlinToday()): AppData {
+  const me = currentPerson(data);
+  const event = data.events.find((e) => e.id === eventId);
+  if (!event || !can(me.role, "event.rsvp", event)) throw new ActionError("You cannot enrol for this event.");
+  if (event.date < today) throw new ActionError("This event has already taken place.");
+  const others = event.rsvps.filter((id) => id !== me.id);
+  const rsvps = going ? [...others, me.id] : others;
+  return { ...data, events: data.events.map((e) => (e.id === eventId ? { ...e, rsvps } : e)) };
 }
 
 export function createPost(data: AppData, input: NewPost, id: string, now: Date = new Date()): AppData {

@@ -13,8 +13,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: `${base}/`,
     scope: `${base}/`,
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#1f5190",
+    background_color: "#05050b",
+    theme_color: "#05050b",
     icons: [
       { src: `${base}/icons/icon-192.png`, sizes: "192x192", type: "image/png" },
       { src: `${base}/icons/icon-512.png`, sizes: "512x512", type: "image/png" },

@@ -8,7 +8,16 @@ import { findSlop } from "./slop-scan.mjs";
 import { filesUnder, findSecretKeys } from "./secrets.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const PAGES = ["index.html", "events/index.html", "community/index.html", "roles/index.html", "404.html"];
+const PAGES = [
+  "index.html",
+  "events/index.html",
+  "community/index.html",
+  "helper/index.html",
+  "pitches/index.html",
+  "board/index.html",
+  "roles/index.html",
+  "404.html",
+];
 
 export function buildCheck(dir = join(root, "out"), basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "") {
   const problems = [];

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   AsteriskIcon,
   ChevronDownIcon,
@@ -11,7 +11,6 @@ import {
   PencilIcon,
   RotateCcwIcon,
   SunIcon,
-  UserRoundIcon,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
@@ -61,6 +60,36 @@ export function ThemeToggle() {
   );
 }
 
+function MoreAreas({ items, pathname }: { items: { href: string; label: string }[]; pathname: string }) {
+  if (!items.length) return null;
+  return (
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          className={cn(
+            "h-10 shrink-0 rounded-full px-3 text-sm",
+            items.some((item) => item.href === pathname) && "bg-secondary",
+          )}
+          aria-label="More areas"
+        >
+          More
+          <ChevronDownIcon className="size-3.5" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {items.map((item) => (
+          <DropdownMenuItem key={item.href} asChild>
+            <Link href={item.href} aria-current={pathname === item.href ? "page" : undefined}>
+              {item.label}
+            </Link>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 export function AppNavigation({
   data,
   onEditProfile,
@@ -71,11 +100,21 @@ export function AppNavigation({
   onReset: () => void;
 }) {
   const pathname = usePathname().replace(/\/$/, "") || "/";
+  const router = useRouter();
   const viewer = data ? currentPerson(data) : null;
   const navigation = [
     { href: "/", label: "Discover" },
     { href: "/events", label: "The lineup" },
     { href: "/community", label: "Community" },
+  ];
+  const more = [
+    ...(backend.mode === "demo"
+      ? [
+          { href: "/pitches", label: "Pitch room" },
+          { href: "/board", label: "Ask and offer" },
+        ]
+      : []),
+    ...(viewer && can(viewer.role, "helper.use") ? [{ href: "/helper", label: "Event helper" }] : []),
     ...(viewer && can(viewer.role, "roles.manage") ? [{ href: "/roles", label: "The crew" }] : []),
   ];
 
@@ -97,6 +136,7 @@ export function AppNavigation({
               {label}
             </Link>
           ))}
+          <MoreAreas items={more} pathname={pathname} />
         </nav>
         <div className="flex items-center gap-2 sm:gap-4">
           <span className="hidden items-center gap-1.5 text-sm text-muted-foreground xl:flex">
@@ -125,39 +165,23 @@ export function AppNavigation({
                 {backend.mode === "demo" && data ? (
                   <>
                     <DropdownMenuSeparator />
-                    <DropdownMenuLabel className="block px-3 py-2 text-xs font-medium text-muted-foreground">
-                      Demo: viewing as
-                    </DropdownMenuLabel>
-                    {data.people.map((person) => (
-                      <DropdownMenuItem
-                        key={person.id}
-                        onSelect={() => {
-                          if (backend.mode === "demo") backend.viewAs(person.id);
-                        }}
-                        className={person.id === viewer.id ? "bg-secondary" : ""}
-                      >
-                        <UserRoundIcon />
-                        <span className="flex-1">{person.name}</span>
-                        <span className="text-xs text-muted-foreground">{ROLE_LABELS[person.role]}</span>
-                      </DropdownMenuItem>
-                    ))}
-                    <DropdownMenuSeparator />
                     <DropdownMenuItem onSelect={onReset}>
                       <RotateCcwIcon />
                       Reset demo
                     </DropdownMenuItem>
                   </>
-                ) : (
-                  <DropdownMenuItem
-                    onSelect={() => {
-                      if (backend.mode === "online")
-                        void backend.signOut().catch((error: Error) => toast.error(error.message));
-                    }}
-                  >
-                    <LogOutIcon />
-                    Log out
-                  </DropdownMenuItem>
-                )}
+                ) : null}
+                <DropdownMenuItem
+                  onSelect={() => {
+                    void backend.signOut().then(
+                      () => router.push("/"),
+                      (error: Error) => toast.error(error.message),
+                    );
+                  }}
+                >
+                  <LogOutIcon />
+                  Log out
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : null}
@@ -177,6 +201,7 @@ export function AppNavigation({
             {label}
           </Link>
         ))}
+        <MoreAreas items={more} pathname={pathname} />
       </nav>
     </header>
   );

@@ -1,0 +1,74 @@
+[
+  {
+    "name": "All facts, English labels",
+    "status": "UNCONFIRMED: our team's sample, not confirmed by START",
+    "notes": "Title: Pitch Practice Night\nDate: 3 December 2026\nTime: 18:00-20:00\nPlace: Sample Room B, Nuremberg\nLink: https://start-hub.invalid/pitch",
+    "expected": { "title": "Pitch Practice Night", "date": "2026-12-03", "startTime": "18:00", "endTime": "20:00", "place": "Sample Room B, Nuremberg", "link": "https://start-hub.invalid/pitch", "flags": "" }
+  },
+  {
+    "name": "German labels, no link",
+    "status": "UNCONFIRMED: our team's sample, not confirmed by START",
+    "notes": "Titel: Gründerfrühstück\nDatum: 05.12.2026\nUhrzeit: 9.30 bis 11 Uhr\nOrt: Beispielcafé, Nürnberg",
+    "expected": { "title": "Gründerfrühstück", "date": "2026-12-05", "startTime": "09:30", "endTime": "11:00", "place": "Beispielcafé, Nürnberg", "link": null, "flags": "link:optional" }
+  },
+  {
+    "name": "Title from the first line, am and pm range",
+    "status": "UNCONFIRMED: our team's sample, not confirmed by START",
+    "notes": "Idea Evening\nWe meet on Thursday, 10 December 2026 from 6-8 pm.\nWhere: Sample Hall\nhttps://start-hub.invalid/idea.",
+    "expected": { "title": "Idea Evening", "date": "2026-12-10", "startTime": "18:00", "endTime": "20:00", "place": "Sample Hall", "link": "https://start-hub.invalid/idea", "flags": "title:unclear" }
+  },
+  {
+    "name": "Time and place are missing",
+    "status": "UNCONFIRMED: our team's sample, not confirmed by START",
+    "notes": "Title: Winter Meetup\nDate: 2027-01-16",
+    "expected": { "title": "Winter Meetup", "date": "2027-01-16", "startTime": null, "endTime": null, "place": null, "link": null, "flags": "startTime:missing,place:missing,link:optional" }
+  },
+  {
+    "name": "Date without a year is not completed",
+    "status": "UNCONFIRMED: our team's sample, not confirmed by START",
+    "notes": "Title: Study Night\nDate: 3.12.\nTime: 19:00\nPlace: Sample Room A",
+    "expected": { "title": "Study Night", "date": null, "startTime": "19:00", "endTime": null, "place": "Sample Room A", "link": null, "flags": "date:unclear,endTime:optional,link:optional" }
+  },
+  {
+    "name": "Next Thursday is not turned into a date",
+    "status": "UNCONFIRMED: our team's sample, not confirmed by START",
+    "notes": "Title: Coffee Chat\nWhen: next Thursday at 6 pm\nWhere: Sample Café",
+    "expected": { "title": "Coffee Chat", "date": null, "startTime": "18:00", "endTime": null, "place": "Sample Café", "link": null, "flags": "date:unclear,endTime:optional,link:optional" }
+  },
+  {
+    "name": "Two possible dates, none is chosen",
+    "status": "UNCONFIRMED: our team's sample, not confirmed by START",
+    "notes": "Title: Hack Day\nDate: 5 December 2026 or 12 December 2026\nTime: 10:00\nPlace: Sample Hall",
+    "expected": { "title": "Hack Day", "date": null, "startTime": "10:00", "endTime": null, "place": "Sample Hall", "link": null, "flags": "date:unclear,endTime:optional,link:optional" }
+  },
+  {
+    "name": "Weekday does not fit the date",
+    "status": "UNCONFIRMED: our team's sample, not confirmed by START",
+    "notes": "Title: Demo Day\nDate: Thursday, 4 December 2026\nTime: 17:00\nPlace: Sample Hall",
+    "expected": { "title": "Demo Day", "date": null, "startTime": "17:00", "endTime": null, "place": "Sample Hall", "link": null, "flags": "date:unclear,endTime:optional,link:optional" }
+  },
+  {
+    "name": "Vague chat message, nothing is guessed",
+    "status": "UNCONFIRMED: our team's sample, not confirmed by START",
+    "notes": "Hi all,\nwe want to meet soon, maybe around 7.\nPlace: to be announced",
+    "expected": { "title": null, "date": null, "startTime": null, "endTime": null, "place": null, "link": null, "flags": "title:missing,date:missing,startTime:missing,place:unclear,link:optional" }
+  },
+  {
+    "name": "Slash date, two times and two links",
+    "status": "UNCONFIRMED: our team's sample, not confirmed by START",
+    "notes": "Title: Open Office\nDate: 03/12/2026\nTime: 17:30 doors, 18:00 start\nPlace: Sample Room B\nhttps://start-hub.invalid/a\nhttps://start-hub.invalid/b",
+    "expected": { "title": "Open Office", "date": null, "startTime": null, "endTime": null, "place": "Sample Room B", "link": null, "flags": "date:unclear,startTime:unclear,link:unclear" }
+  },
+  {
+    "name": "Past date and approximate time are kept but flagged",
+    "status": "UNCONFIRMED: our team's sample, not confirmed by START",
+    "notes": "Title: Review Evening\nDate: 12 November 2026\nTime: ca. 18 Uhr\nOrt: Sample Room A",
+    "expected": { "title": "Review Evening", "date": "2026-11-12", "startTime": "18:00", "endTime": null, "place": "Sample Room A", "link": null, "flags": "date:unclear,startTime:unclear,endTime:optional,link:optional" }
+  },
+  {
+    "name": "Time written in the date line, and 24/7 is not a date",
+    "status": "UNCONFIRMED: our team's sample, not confirmed by START",
+    "notes": "Title: Hack Night\nDate: 05.12.2026 18:00\nPlace: Sample Hall\nWe have 24/7 coffee.",
+    "expected": { "title": "Hack Night", "date": "2026-12-05", "startTime": "18:00", "endTime": null, "place": "Sample Hall", "link": null, "flags": "endTime:optional,link:optional" }
+  }
+]
