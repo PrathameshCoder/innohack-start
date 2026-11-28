@@ -4,13 +4,31 @@ export const EVENT_CATEGORIES = ["All events", "Connect", "Build", "Pitch", "Mem
 export type EventCategory = (typeof EVENT_CATEGORIES)[number];
 export type EventStyle = "connect" | "build" | "pitch" | "members";
 
+const HEADLINES: Record<EventStyle, readonly string[]> = {
+  connect: ["GOOD PEOPLE.\nGOOD ENERGY.", "COME\nSAY\nHELLO.", "NEW FACES.\nNEW IDEAS."],
+  build: ["MAKE\nSOMETHING\nHAPPEN.", "BUILD IT\nTOGETHER.", "FROM IDEA\nTO DEMO."],
+  pitch: ["BIG IDEAS.\nMIC ON.", "YOUR TURN\nTO PITCH.", "SAY IT\nOUT LOUD."],
+  members: ["BETTER\nTOGETHER.", "OUR OWN\nROOM.", "PLANS IN\nMOTION."],
+};
+
+// The same event always gets the same number, so its poster never changes.
+export function posterSeed(id: string): number {
+  let seed = 0;
+  for (const char of id) seed = (seed * 31 + char.charCodeAt(0)) >>> 0;
+  return seed;
+}
+
 // Presentation hints only. Access decisions stay in the core permission rules.
 export function eventPresentation(event: EventItem): { category: EventCategory; style: EventStyle; headline: string } {
-  if (event.visibility === "members") return { category: "Members", style: "members", headline: "BETTER\nTOGETHER." };
-  if (/pitch/i.test(event.title)) return { category: "Pitch", style: "pitch", headline: "BIG IDEAS.\nMIC ON." };
-  if (/sprint|workshop|hack|build/i.test(event.title))
-    return { category: "Build", style: "build", headline: "MAKE\nSOMETHING\nHAPPEN." };
-  return { category: "Connect", style: "connect", headline: "GOOD PEOPLE.\nGOOD ENERGY." };
+  const choose = (category: EventCategory, style: EventStyle) => ({
+    category,
+    style,
+    headline: HEADLINES[style][Math.floor(posterSeed(event.id) / 6) % HEADLINES[style].length],
+  });
+  if (event.visibility === "members") return choose("Members", "members");
+  if (/pitch/i.test(event.title)) return choose("Pitch", "pitch");
+  if (/sprint|workshop|hack|build/i.test(event.title)) return choose("Build", "build");
+  return choose("Connect", "connect");
 }
 
 export function initials(name: string): string {

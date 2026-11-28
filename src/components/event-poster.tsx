@@ -1,18 +1,18 @@
 import { AsteriskIcon, CoffeeIcon, LightbulbIcon, MicIcon, SparklesIcon } from "lucide-react";
 import type { EventItem } from "@/lib/core/types";
-import { eventPresentation } from "@/lib/event-presentation";
+import { formatDate } from "@/lib/core/dates";
+import { eventPresentation, posterSeed } from "@/lib/event-presentation";
 import { cn } from "@/lib/utils";
 
-const STYLES = {
-  connect: { background: "bg-[#dbd6f7]", icon: CoffeeIcon, tag: "meet. connect. repeat." },
-  build: { background: "bg-[#d5f566]", icon: LightbulbIcon, tag: "a little curiosity goes a long way." },
-  pitch: { background: "bg-[#f4bfd5]", icon: MicIcon, tag: "your ideas deserve a room." },
-  members: { background: "bg-[#c9dce6]", icon: SparklesIcon, tag: "the community, in the making." },
-};
+const ICONS = { connect: CoffeeIcon, build: LightbulbIcon, pitch: MicIcon, members: SparklesIcon };
+
+// Each event gets one of these, so neighbouring events look different.
+const COLOURS = ["bg-[#dbd6f7]", "bg-[#d5f566]", "bg-[#f4bfd5]", "bg-[#c9dce6]", "bg-[#ffd8a8]", "bg-[#bfe8d4]"];
 
 export function EventPoster({ event, className }: { event: EventItem; className?: string }) {
   const presentation = eventPresentation(event);
-  const { background, icon: Icon, tag } = STYLES[presentation.style];
+  const Icon = ICONS[presentation.style];
+  const background = COLOURS[posterSeed(event.id) % COLOURS.length];
   return (
     <div
       aria-hidden="true"
@@ -29,7 +29,9 @@ export function EventPoster({ event, className }: { event: EventItem; className?
       <span className="relative z-10 max-w-[85%] text-[clamp(1.35rem,9cqw,2.25rem)] leading-[0.96] font-black tracking-[-0.065em] whitespace-pre-line">
         {presentation.headline}
       </span>
-      <span className="relative z-10 text-[11px] font-medium">{tag}</span>
+      <span className="relative z-10 text-[11px] font-bold">
+        {formatDate(event.date)} · {event.startTime}
+      </span>
       <div className="absolute -right-3 bottom-3 rotate-[-18deg] rounded-[30%] border-2 border-[#22231f]/70 p-5">
         <Icon className="size-12 sm:size-14" strokeWidth={1.4} />
       </div>

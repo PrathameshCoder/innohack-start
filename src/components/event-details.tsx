@@ -23,7 +23,7 @@ export function EventDetails({
 }) {
   const website = eventWebsite(event.link);
   return (
-    <DialogContent className="max-h-[90dvh] gap-0 overflow-y-auto p-0 sm:max-w-xl [&_[data-slot=dialog-close]]:rounded-full [&_[data-slot=dialog-close]]:bg-card [&_[data-slot=dialog-close]]:text-foreground">
+    <DialogContent className="max-h-[90dvh] auto-rows-max gap-0 overflow-y-auto p-0 sm:max-w-xl [&_[data-slot=dialog-close]]:rounded-full [&_[data-slot=dialog-close]]:bg-card [&_[data-slot=dialog-close]]:text-foreground">
       <EventPoster event={event} className="aspect-[2.4] rounded-t-2xl p-7" />
       <div className="space-y-6 p-6 sm:p-8">
         <DialogHeader>

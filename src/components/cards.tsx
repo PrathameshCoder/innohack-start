@@ -40,7 +40,7 @@ export function EventCard({
               list && "sm:grid sm:grid-cols-[13rem_1fr]",
             )}
           >
-            <EventPoster event={event} className={cn(list && "hidden h-full min-h-48 sm:flex")} />
+            <EventPoster event={event} className={cn(list && "hidden aspect-auto h-full min-h-48 w-full sm:flex")} />
             <div className={cn("space-y-3 p-5", list && "pr-14 sm:p-6 sm:pr-16")}>
               <div className="flex items-center gap-2 text-xs font-medium text-primary">
                 <span>{eventPresentation(event).category}</span>
