@@ -53,18 +53,29 @@ function findBaseline() {
 export function goalposts() {
   const baseline = findBaseline();
   if (baseline.cannotCompare) {
-    return { compared: false, note: "", problems: ["the earlier version of the cases could not be read, so changes to confirmed answers cannot be ruled out."] };
+    return {
+      compared: false,
+      note: "",
+      problems: [
+        "the earlier version of the cases could not be read, so changes to confirmed answers cannot be ruled out.",
+      ],
+    };
   }
   if (baseline.text === null) return { compared: false, note: baseline.note, problems: [] };
 
   const before = readCases(baseline.text).cases;
-  if (!before) return { compared: false, note: "the earlier cases file was not readable, nothing to compare with", problems: [] };
+  if (!before)
+    return { compared: false, note: "the earlier cases file was not readable, nothing to compare with", problems: [] };
 
   let nowText;
   try {
     nowText = readFileSync(join(root, CASES), "utf8");
   } catch {
-    return { compared: true, note: "", problems: ["cases/cases.json is gone. The cases are the proof; they cannot be removed."] };
+    return {
+      compared: true,
+      note: "",
+      problems: ["cases/cases.json is gone. The cases are the proof; they cannot be removed."],
+    };
   }
   const now = readCases(nowText).cases;
   if (!now) return { compared: false, note: "the cases file is not readable (see the real cases check)", problems: [] };

@@ -29,7 +29,9 @@ export function filesUnder(path) {
 export function secretCheck() {
   const files = PLACES.flatMap((place) => filesUnder(join(root, place)));
   const problems = files.flatMap((file) =>
-    findSecretKeys(readFileSync(file, "utf8")).map((what) => `${relative(root, file)}: holds ${what}. Remove it and replace the key.`),
+    findSecretKeys(readFileSync(file, "utf8")).map(
+      (what) => `${relative(root, file)}: holds ${what}. Remove it and replace the key.`,
+    ),
   );
   if (files.length === 0) problems.push("no files were found to look through.");
   return { files: files.length, problems };

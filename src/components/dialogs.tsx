@@ -74,7 +74,12 @@ function ProfileForm({ person, email, onDone }: { person: Person; email: string 
   );
 }
 
-export function ProfileDialog({ person, email, open, onOpenChange }: DialogState & { person: Person; email: string | null }) {
+export function ProfileDialog({
+  person,
+  email,
+  open,
+  onOpenChange,
+}: DialogState & { person: Person; email: string | null }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">

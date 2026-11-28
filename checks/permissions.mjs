@@ -89,14 +89,26 @@ export function permissionCheck(rules = {}) {
   // Anything unknown or incomplete is refused.
   expect("an unknown role must be refused", allowed("visitor", "event.view", open) === false);
   expect("an unknown action must be refused", allowed("admin", "event.fly") === false);
-  expect("a participant must be refused an event of unknown visibility", allowed("participant", "event.view") === false);
+  expect(
+    "a participant must be refused an event of unknown visibility",
+    allowed("participant", "event.view") === false,
+  );
   expect("a participant must be refused a post of unknown kind", allowed("participant", "post.view") === false);
 
   // The rules are enforced when data changes, not only on screen.
   const as = (id) => viewAs(createSampleData(), id);
-  expect("a member must not be able to change roles", refused(() => assign(as("p-mika"), "p-toni", "admin")));
-  expect("a participant must not be able to change roles", refused(() => assign(as("p-toni"), "p-toni", "admin")));
-  expect("the only admin must not be able to lose the admin role", refused(() => assign(as("p-alex"), "p-alex", "member")));
+  expect(
+    "a member must not be able to change roles",
+    refused(() => assign(as("p-mika"), "p-toni", "admin")),
+  );
+  expect(
+    "a participant must not be able to change roles",
+    refused(() => assign(as("p-toni"), "p-toni", "admin")),
+  );
+  expect(
+    "the only admin must not be able to lose the admin role",
+    refused(() => assign(as("p-alex"), "p-alex", "member")),
+  );
   let changed = null;
   try {
     changed = assign(as("p-alex"), "p-toni", "member");
@@ -118,8 +130,14 @@ export function permissionCheck(rules = {}) {
 
   // Events: who may make, change, remove and join them.
   const draft = {
-    title: "New title", date: "2027-02-01", startTime: "18:00", endTime: null,
-    place: "Sample Room C", link: null, description: "", visibility: "public",
+    title: "New title",
+    date: "2027-02-01",
+    startTime: "18:00",
+    endTime: null,
+    place: "Sample Room C",
+    link: null,
+    description: "",
+    visibility: "public",
   };
   const attempt = (change) => {
     try {
@@ -129,8 +147,15 @@ export function permissionCheck(rules = {}) {
     }
   };
   const event = (data, id) => data?.events.find((e) => e.id === id);
-  for (const [id, who, may] of [["p-alex", "an admin", Y], ["p-mika", "a member", Y], ["p-toni", "a participant", N]]) {
-    const made = event(attempt(() => save(as(id), null, draft, "new")), "new");
+  for (const [id, who, may] of [
+    ["p-alex", "an admin", Y],
+    ["p-mika", "a member", Y],
+    ["p-toni", "a participant", N],
+  ]) {
+    const made = event(
+      attempt(() => save(as(id), null, draft, "new")),
+      "new",
+    );
     expect(
       `${who} ${may ? "should be able" : "must not be able"} to create an event`,
       may ? made?.createdBy === id && made.rsvps.length === 0 : !made,
@@ -146,7 +171,10 @@ export function permissionCheck(rules = {}) {
     ["p-toni", "a participant", "e-breakfast", N],
   ]) {
     const before = event(createSampleData(), target);
-    const after = event(attempt(() => save(as(id), target, draft, "unused")), target);
+    const after = event(
+      attempt(() => save(as(id), target, draft, "unused")),
+      target,
+    );
     expect(
       `${who} ${may ? "should be able" : "must not be able"} to edit ${target}`,
       may ? after?.title === "New title" : after?.title !== "New title",
@@ -158,8 +186,14 @@ export function permissionCheck(rules = {}) {
       );
     }
   }
-  expect("a member must not delete even their own event", refused(() => deleteEvent(as("p-mika"), "e-breakfast")));
-  expect("a participant must not delete an event", refused(() => deleteEvent(as("p-toni"), "e-breakfast")));
+  expect(
+    "a member must not delete even their own event",
+    refused(() => deleteEvent(as("p-mika"), "e-breakfast")),
+  );
+  expect(
+    "a participant must not delete an event",
+    refused(() => deleteEvent(as("p-toni"), "e-breakfast")),
+  );
   const removed = attempt(() => deleteEvent(as("p-alex"), "e-breakfast"));
   expect("an admin should be able to delete an event", removed !== null && !event(removed, "e-breakfast"));
 
@@ -179,7 +213,10 @@ export function permissionCheck(rules = {}) {
     "a participant must not enrol for a members event",
     refused(() => setEnrolled(as("p-toni"), "e-planning", true, today)),
   );
-  expect("nobody should enrol for a past event", refused(() => setEnrolled(as("p-alex"), "e-welcome", true, today)));
+  expect(
+    "nobody should enrol for a past event",
+    refused(() => setEnrolled(as("p-alex"), "e-welcome", true, today)),
+  );
   expect(
     "enrolling on the day itself should work",
     !refused(() => setEnrolled(as("p-toni"), "e-breakfast", true, "2026-12-05")),
@@ -224,7 +261,9 @@ export function permissionCheck(rules = {}) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const result = permissionCheck();
-  console.log(`Role permissions: ${result.passed} of ${result.total} as expected (our assumption, not confirmed by START)`);
+  console.log(
+    `Role permissions: ${result.passed} of ${result.total} as expected (our assumption, not confirmed by START)`,
+  );
   for (const p of result.problems) console.log(`  WRONG  ${p}`);
   process.exit(result.problems.length === 0 ? 0 : 1);
 }

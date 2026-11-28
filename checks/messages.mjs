@@ -45,7 +45,11 @@ export function messageCheck(write = confirmationEmail) {
       expect(`${label} should give the time ${known[1]}`, lines.includes(`Time: ${known[1]} (Nuremberg time)`));
     }
   }
-  for (const id of Object.keys(EXPECTED)) expect(`sample event ${id} is missing`, events.some((e) => e.id === id));
+  for (const id of Object.keys(EXPECTED))
+    expect(
+      `sample event ${id} is missing`,
+      events.some((e) => e.id === id),
+    );
 
   return { total, passed, problems };
 }

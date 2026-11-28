@@ -44,11 +44,7 @@ const compact = (date: string, time: string) => `${date.replaceAll("-", "")}T${t
 const utcStamp = (moment: Date) => moment.toISOString().replace(/[-:]|\.\d{3}/g, "");
 
 function notes(event: CalendarEvent): string {
-  return [
-    event.description,
-    event.link ? `Link: ${event.link}` : "",
-    event.endTime ? "" : "No end time was given.",
-  ]
+  return [event.description, event.link ? `Link: ${event.link}` : "", event.endTime ? "" : "No end time was given."]
     .filter(Boolean)
     .join("\n");
 }
@@ -70,7 +66,11 @@ export function googleCalendarUrl(event: CalendarEvent): string {
 
 // Text values may not break out of their line.
 const escapeText = (value: string) =>
-  value.replace(/\\/g, "\\\\").replace(/\r\n|\r|\n/g, "\\n").replace(/;/g, "\\;").replace(/,/g, "\\,");
+  value
+    .replace(/\\/g, "\\\\")
+    .replace(/\r\n|\r|\n/g, "\\n")
+    .replace(/;/g, "\\;")
+    .replace(/,/g, "\\,");
 
 // Lines longer than 75 bytes continue on the next line, which starts with a space.
 function fold(line: string): string {

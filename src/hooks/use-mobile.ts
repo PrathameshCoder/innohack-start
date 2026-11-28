@@ -1,11 +1,11 @@
-import * as React from "react"
+import * as React from "react";
 
-const QUERY = "(max-width: 767px)"
+const QUERY = "(max-width: 767px)";
 
 function subscribe(onChange: () => void) {
-  const list = window.matchMedia(QUERY)
-  list.addEventListener("change", onChange)
-  return () => list.removeEventListener("change", onChange)
+  const list = window.matchMedia(QUERY);
+  list.addEventListener("change", onChange);
+  return () => list.removeEventListener("change", onChange);
 }
 
 export function useIsMobile() {
@@ -13,5 +13,5 @@ export function useIsMobile() {
     subscribe,
     () => window.matchMedia(QUERY).matches,
     () => false,
-  )
+  );
 }

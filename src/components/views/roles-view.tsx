@@ -84,9 +84,7 @@ export function RolesView() {
             </div>
           ))}
         </dl>
-        <p className="text-sm text-muted-foreground">
-          These permissions are our assumption until START confirms them.
-        </p>
+        <p className="text-sm text-muted-foreground">These permissions are our assumption until START confirms them.</p>
       </section>
     </div>
   );

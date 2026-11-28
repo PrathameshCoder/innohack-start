@@ -14,7 +14,14 @@ const TIMES = [
   ["the last day of summer time", "2027-10-30", "18:00", "19:00", "20271030T160000Z", "20271030T170000Z"],
   ["the first day back on winter time", "2027-10-31", "18:00", "19:00", "20271031T170000Z", "20271031T180000Z"],
   ["just after midnight on New Year", "2027-01-01", "00:30", "02:00", "20261231T233000Z", "20270101T010000Z"],
-  ["a night that crosses the spring clock change", "2027-03-28", "01:00", "04:00", "20270328T000000Z", "20270328T020000Z"],
+  [
+    "a night that crosses the spring clock change",
+    "2027-03-28",
+    "01:00",
+    "04:00",
+    "20270328T000000Z",
+    "20270328T020000Z",
+  ],
   ["an event without an end time", "2026-12-15", "19:00", null, "20261215T180000Z", null],
 ];
 
@@ -27,7 +34,8 @@ const sample = (change = {}) => ({
   endTime: "20:30",
   place: "Sample Room B, Nürnberg",
   link: "https://start-hub.invalid/pitch-night",
-  description: "Line one.\nLine two, with a very long sentence that has to be folded over several lines ü ü ü ü ü ü ü ü.",
+  description:
+    "Line one.\nLine two, with a very long sentence that has to be folded over several lines ü ü ü ü ü ü ü ü.",
   ...change,
 });
 
@@ -53,15 +61,21 @@ export function calendarCheck(tools = {}) {
   const before = process.env.TZ;
   try {
     // Minutes behind UTC on 1 January, to be sure the switch really happened.
-    for (const [zone, behind] of [["Europe/Berlin", -60], ["America/Los_Angeles", 480], ["Asia/Kolkata", -330]]) {
+    for (const [zone, behind] of [
+      ["Europe/Berlin", -60],
+      ["America/Los_Angeles", 480],
+      ["Asia/Kolkata", -330],
+    ]) {
       process.env.TZ = zone;
       expect(`the check should really run in ${zone}`, new Date("2027-01-01T12:00:00Z").getTimezoneOffset() === behind);
       for (const [label, date, startTime, endTime, start, end] of TIMES) {
         const event = sample({ date, startTime, endTime });
         const lines = unfold(ics(event, NOW));
         const where = `${label} (device in ${zone})`;
-        expect(`${where}: the file should start at ${start}, not ${value(lines, "DTSTART")}`,
-          value(lines, "DTSTART") === start);
+        expect(
+          `${where}: the file should start at ${start}, not ${value(lines, "DTSTART")}`,
+          value(lines, "DTSTART") === start,
+        );
         expect(`${where}: the file should end at ${end}, not ${value(lines, "DTEND")}`, value(lines, "DTEND") === end);
 
         // Google gets Berlin clock times and is told they are Berlin times.
@@ -79,36 +93,52 @@ export function calendarCheck(tools = {}) {
 
   const event = sample();
   const url = new URL(google(event));
-  expect("the Google link should open Google Calendar's new event page",
-    url.origin === "https://calendar.google.com" && url.searchParams.get("action") === "TEMPLATE");
+  expect(
+    "the Google link should open Google Calendar's new event page",
+    url.origin === "https://calendar.google.com" && url.searchParams.get("action") === "TEMPLATE",
+  );
   expect("the Google link should hold the title", url.searchParams.get("text") === event.title);
   expect("the Google link should hold the place", url.searchParams.get("location") === event.place);
   expect("the Google link should hold the event link", url.searchParams.get("details")?.includes(event.link) === true);
 
   const file = ics(event, NOW);
   const lines = unfold(file);
-  expect("the file should be one event in one calendar",
-    lines[0] === "BEGIN:VCALENDAR" && lines.at(-1) === "END:VCALENDAR" &&
-    lines.filter((l) => l === "BEGIN:VEVENT").length === 1);
+  expect(
+    "the file should be one event in one calendar",
+    lines[0] === "BEGIN:VCALENDAR" &&
+      lines.at(-1) === "END:VCALENDAR" &&
+      lines.filter((l) => l === "BEGIN:VEVENT").length === 1,
+  );
   expect("the file should use CRLF line ends only", !/(?<!\r)\n/.test(file));
-  expect("no line may be longer than 75 bytes",
-    file.split("\r\n").every((line) => Buffer.byteLength(line) <= 75));
-  expect("the file should have an id and a time stamp",
-    Boolean(value(lines, "UID")) && value(lines, "DTSTAMP") === "20261128T120000Z");
+  expect(
+    "no line may be longer than 75 bytes",
+    file.split("\r\n").every((line) => Buffer.byteLength(line) <= 75),
+  );
+  expect(
+    "the file should have an id and a time stamp",
+    Boolean(value(lines, "UID")) && value(lines, "DTSTAMP") === "20261128T120000Z",
+  );
   expect("the file should hold the title", unescapeText(value(lines, "SUMMARY") ?? "") === event.title);
   expect("the file should hold the place", unescapeText(value(lines, "LOCATION") ?? "") === event.place);
   expect("the file should hold the link", value(lines, "URL") === event.link);
-  expect("the file should hold the description",
-    unescapeText(value(lines, "DESCRIPTION") ?? "").includes(event.description));
+  expect(
+    "the file should hold the description",
+    unescapeText(value(lines, "DESCRIPTION") ?? "").includes(event.description),
+  );
 
   const bare = unfold(ics(sample({ link: null, endTime: null, description: "" }), NOW));
   expect("without a link the file must not hold one", value(bare, "URL") === null);
-  expect("without an end time the file should say so",
-    value(bare, "DESCRIPTION")?.includes("No end time was given") === true);
+  expect(
+    "without an end time the file should say so",
+    value(bare, "DESCRIPTION")?.includes("No end time was given") === true,
+  );
 
   const hostile = unfold(ics(sample({ title: "A\r\nEND:VEVENT\r\nBEGIN:VEVENT\nSUMMARY:B" }), NOW));
-  expect("text in a title must not be able to add lines to the file",
-    hostile.filter((l) => l === "END:VEVENT").length === 1 && hostile.filter((l) => l.startsWith("SUMMARY:")).length === 1);
+  expect(
+    "text in a title must not be able to add lines to the file",
+    hostile.filter((l) => l === "END:VEVENT").length === 1 &&
+      hostile.filter((l) => l.startsWith("SUMMARY:")).length === 1,
+  );
 
   return { total, passed, problems };
 }

@@ -8,12 +8,12 @@ kit. To clone and run it, see [README.md](README.md). The kit's own notes are in
 
 The mode is chosen when the app is built.
 
-| | Local demo (default) | With Supabase |
-| --- | --- | --- |
-| Turned on by | nothing | two values in `.env.local`, see [SUPABASE.md](SUPABASE.md) |
-| Login | three made-up accounts, one per role | log in and create account |
-| Data | sample data in localStorage, **Reset demo** | shared Supabase database |
-| Who enforces the roles | the app only | the database rules |
+|                        | Local demo (default)                        | With Supabase                                              |
+| ---------------------- | ------------------------------------------- | ---------------------------------------------------------- |
+| Turned on by           | nothing                                     | two values in `.env.local`, see [SUPABASE.md](SUPABASE.md) |
+| Login                  | three made-up accounts, one per role        | log in and create account                                  |
+| Data                   | sample data in localStorage, **Reset demo** | shared Supabase database                                   |
+| Who enforces the roles | the app only                                | the database rules                                         |
 
 The first version of the brief ruled out a database and real login. We added both later
 because the team asked for them. The local demo still works without them.
@@ -35,37 +35,37 @@ npm run build
 node checks/build-output.mjs
 ```
 
-| Check | What it proves |
-| --- | --- |
-| Self-test | Each check below can still fail. |
-| Messages | The confirmation email carries the event's own title, date, time, place and link. |
-| Event helper | Sample notes give the expected facts and flags, nothing is invented, and all three messages say exactly those facts. **Our samples, unconfirmed.** |
-| Real cases | The kit's four painting cases, still running until START cases replace them. |
-| Confirmed answers | No confirmed answer changed without a new confirmation. |
-| Role permissions | The app lets each role do exactly what the table says. **Our assumption, not confirmed by START.** |
-| Demo data | Saving and reset work, damaged data is reported, sample data holds no personal details. |
-| Calendar | The `.ics` file and Google link are at the right Europe/Berlin time in winter, summer and on clock-change days, whatever time zone the device uses. **Our samples, unconfirmed.** |
-| Database rules | `supabase/schema.sql`, run in a local Postgres, agrees with the app's rules and blocks the usual ways around them. It is not a test of your live Supabase project. |
-| Secret keys | No secret database key is in the files that get published. |
-| Slop scan | No filler or unfinished markers in `site/`, `src/` or `public/`. |
-| Built app | Every page is built, says "Demo mode", uses the right base path, loads no scripts or styles from other servers and holds no secret key. |
+| Check             | What it proves                                                                                                                                                                    |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Self-test         | Each check below can still fail.                                                                                                                                                  |
+| Messages          | The confirmation email carries the event's own title, date, time, place and link.                                                                                                 |
+| Event helper      | Sample notes give the expected facts and flags, nothing is invented, and all three messages say exactly those facts. **Our samples, unconfirmed.**                                |
+| Real cases        | The kit's four painting cases, still running until START cases replace them.                                                                                                      |
+| Confirmed answers | No confirmed answer changed without a new confirmation.                                                                                                                           |
+| Role permissions  | The app lets each role do exactly what the table says. **Our assumption, not confirmed by START.**                                                                                |
+| Demo data         | Saving and reset work, damaged data is reported, sample data holds no personal details.                                                                                           |
+| Calendar          | The `.ics` file and Google link are at the right Europe/Berlin time in winter, summer and on clock-change days, whatever time zone the device uses. **Our samples, unconfirmed.** |
+| Database rules    | `supabase/schema.sql`, run in a local Postgres, agrees with the app's rules and blocks the usual ways around them. It is not a test of your live Supabase project.                |
+| Secret keys       | No secret database key is in the files that get published.                                                                                                                        |
+| Slop scan         | No filler or unfinished markers in `site/`, `src/` or `public/`.                                                                                                                  |
+| Built app         | Every page is built, says "Demo mode", uses the right base path, loads no scripts or styles from other servers and holds no secret key.                                           |
 
 ## Roles (assumption until START confirms them)
 
-| | Admin | Member | Participant |
-| --- | --- | --- | --- |
-| See events | all | all | public only |
-| Enrol | yes | yes | public events |
-| Create events | yes | yes | no |
-| Edit events | all | only their own | no |
-| Delete events | yes | no | no |
-| Read announcements and questions | yes | yes | yes |
-| Read posts | yes | yes | no |
-| Ask a question | yes | yes | yes |
-| Write a post or announcement, reply | yes | yes | no |
-| Edit, delete posts | yes | no | no |
-| Use the event helper | yes | no | no |
-| Manage roles | yes (one admin must remain) | no | no |
+|                                     | Admin                       | Member         | Participant   |
+| ----------------------------------- | --------------------------- | -------------- | ------------- |
+| See events                          | all                         | all            | public only   |
+| Enrol                               | yes                         | yes            | public events |
+| Create events                       | yes                         | yes            | no            |
+| Edit events                         | all                         | only their own | no            |
+| Delete events                       | yes                         | no             | no            |
+| Read announcements and questions    | yes                         | yes            | yes           |
+| Read posts                          | yes                         | yes            | no            |
+| Ask a question                      | yes                         | yes            | yes           |
+| Write a post or announcement, reply | yes                         | yes            | no            |
+| Edit, delete posts                  | yes                         | no             | no            |
+| Use the event helper                | yes                         | no             | no            |
+| Manage roles                        | yes (one admin must remain) | no             | no            |
 
 In the local demo the login is for showing the roles. The accounts are in
 `src/lib/core/demo-accounts.ts`, ship inside the app and protect nothing.
@@ -76,14 +76,14 @@ An admin pastes notes. Plain code reads title, date, time, place and link, flags
 missing or unclear, and fills a WhatsApp message, an email and a social caption. The admin
 corrects the facts and confirms flagged ones before publishing. Nothing is sent.
 
-| It understands | Examples |
-| --- | --- |
+| It understands                    | Examples                                                                                                 |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | Labelled lines, English or German | `Title:`, `Date:`, `Time:`, `When:`, `Place:`, `Where:`, `Link:`, `Titel:`, `Datum:`, `Uhrzeit:`, `Ort:` |
-| Title without a label | the first line, flagged to be checked |
-| Dates | `2026-12-03`, `03.12.2026`, `3 December 2026`, `December 3, 2026`, `3. Dezember 2026` |
-| Times | `18:00`, `18:00-20:00`, `6 pm`, `6-8 pm`, `18 Uhr`, `18.00 Uhr` |
-| Place | only from a labelled line |
-| Link | starting with `https://` or `http://` |
+| Title without a label             | the first line, flagged to be checked                                                                    |
+| Dates                             | `2026-12-03`, `03.12.2026`, `3 December 2026`, `December 3, 2026`, `3. Dezember 2026`                    |
+| Times                             | `18:00`, `18:00-20:00`, `6 pm`, `6-8 pm`, `18 Uhr`, `18.00 Uhr`                                          |
+| Place                             | only from a labelled line                                                                                |
+| Link                              | starting with `https://` or `http://`                                                                    |
 
 It leaves a fact empty, and says why, for: a missing year, "next Thursday", two dates or
 times, slash dates, a weekday that does not fit the date, "to be announced". It reads only
@@ -120,16 +120,16 @@ the post instead of losing it.
 
 ## Where things are
 
-| Folder | What |
-| --- | --- |
-| `src/lib/core/` | Roles, permissions, limits, data shapes, sample data. Plain TypeScript. |
-| `src/lib/data/` | Data access: one backend for the local demo, one for Supabase. |
-| `src/lib/event-helper/` | Reads event notes and writes the messages. |
-| `src/lib/calendar/` | Makes the Google Calendar link and the `.ics` file. |
-| `src/components/`, `src/app/` | Screens. |
-| `supabase/` | Database tables and rules, and optional sample events. |
-| `checks/` | The kit's checks and the app's checks. |
-| `site/` | The kit's painting helper. It is checked but no longer published. |
+| Folder                        | What                                                                    |
+| ----------------------------- | ----------------------------------------------------------------------- |
+| `src/lib/core/`               | Roles, permissions, limits, data shapes, sample data. Plain TypeScript. |
+| `src/lib/data/`               | Data access: one backend for the local demo, one for Supabase.          |
+| `src/lib/event-helper/`       | Reads event notes and writes the messages.                              |
+| `src/lib/calendar/`           | Makes the Google Calendar link and the `.ics` file.                     |
+| `src/components/`, `src/app/` | Screens.                                                                |
+| `supabase/`                   | Database tables and rules, and optional sample events.                  |
+| `checks/`                     | The kit's checks and the app's checks.                                  |
+| `site/`                       | The kit's painting helper. It is checked but no longer published.       |
 
 ## Deploy
 

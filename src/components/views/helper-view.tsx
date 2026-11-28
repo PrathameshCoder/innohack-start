@@ -99,7 +99,9 @@ function CopyBlock({ title, text }: { title: string; text: string }) {
             Copy
           </Button>
         </div>
-        <pre className="rounded-lg border bg-background p-3 font-sans text-sm break-words whitespace-pre-wrap">{text}</pre>
+        <pre className="rounded-lg border bg-background p-3 font-sans text-sm break-words whitespace-pre-wrap">
+          {text}
+        </pre>
       </CardContent>
     </Card>
   );

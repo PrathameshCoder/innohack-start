@@ -47,17 +47,17 @@ button at the top left.
 
 ## What works and what does not
 
-| Works | Not built yet |
-| --- | --- |
-| Demo login and logout, role permissions | Replying to posts |
-| Event helper that drafts announcements (admin) | Sending real email or messages |
-| Event details, add and edit, delete (admin) | |
-| Google Calendar link and `.ics` download | |
-| Enrolling, with a count of who is going | |
-| Simulated confirmation email | |
-| Community posts, questions, announcements, pictures | |
-| Sidebar, light and dark theme, profile | |
-| Optional real accounts with Supabase (see below) | |
+| Works                                               | Not built yet                  |
+| --------------------------------------------------- | ------------------------------ |
+| Demo login and logout, role permissions             | Replying to posts              |
+| Event helper that drafts announcements (admin)      | Sending real email or messages |
+| Event details, add and edit, delete (admin)         |                                |
+| Google Calendar link and `.ics` download            |                                |
+| Enrolling, with a count of who is going             |                                |
+| Simulated confirmation email                        |                                |
+| Community posts, questions, announcements, pictures |                                |
+| Sidebar, light and dark theme, profile              |                                |
+| Optional real accounts with Supabase (see below)    |                                |
 
 The role permissions are our assumption until START confirms them. The Supabase database
 rules are tested locally. The Supabase version has not been tried against a real Supabase
@@ -87,21 +87,21 @@ Publishing also needs GitHub Pages switched on: **Settings**, **Pages**, **Sourc
 
 ## When something goes wrong
 
-| What you see | What to do |
-| --- | --- |
-| `the database rules check did not finish` | Run `npm ci`, then the checks again. |
-| An error about `.ts` files or an unsupported Node version | Install Node.js 22.18 or newer. |
-| No demo accounts on the login page | Empty the two lines in `.env.local`, then restart `npm run dev`. |
-| Old sample data, or a member cannot edit any event | Log in and press **Reset demo** in the menu. |
+| What you see                                              | What to do                                                       |
+| --------------------------------------------------------- | ---------------------------------------------------------------- |
+| `the database rules check did not finish`                 | Run `npm ci`, then the checks again.                             |
+| An error about `.ts` files or an unsupported Node version | Install Node.js 22.18 or newer.                                  |
+| No demo accounts on the login page                        | Empty the two lines in `.env.local`, then restart `npm run dev`. |
+| Old sample data, or a member cannot edit any event        | Log in and press **Reset demo** in the menu.                     |
 
 ## More
 
-| File | What it holds |
-| --- | --- |
-| [APP.md](APP.md) | How the app is built, the checks and the role table. |
-| [SUPABASE.md](SUPABASE.md) | Setting up login and the database. |
-| [KIT.md](KIT.md) | The original notes of the anti-slop starter kit this project is built on. |
-| [CLAUDE.md](CLAUDE.md) | Rules for Claude Code. It still describes the kit's painting example. |
+| File                       | What it holds                                                             |
+| -------------------------- | ------------------------------------------------------------------------- |
+| [APP.md](APP.md)           | How the app is built, the checks and the role table.                      |
+| [SUPABASE.md](SUPABASE.md) | Setting up login and the database.                                        |
+| [KIT.md](KIT.md)           | The original notes of the anti-slop starter kit this project is built on. |
+| [CLAUDE.md](CLAUDE.md)     | Rules for Claude Code. It still describes the kit's painting example.     |
 
 ## Licence
 
