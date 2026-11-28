@@ -4,18 +4,21 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   CalendarDaysIcon,
+  HandshakeIcon,
   ClipboardListIcon,
   HouseIcon,
   LogOutIcon,
   MessagesSquareIcon,
   MoonIcon,
   PencilIcon,
+  PresentationIcon,
   RotateCcwIcon,
   SunIcon,
   UsersIcon,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
+import { Mark, Wordmark } from "@/components/brand";
 import {
   Sidebar,
   SidebarContent,
@@ -34,10 +37,12 @@ import { ROLE_LABELS, can, type Action } from "@/lib/core/permissions";
 import type { AppData } from "@/lib/core/types";
 import { backend } from "@/lib/data/use-app";
 
-const NAV: { href: string; label: string; icon: typeof HouseIcon; needs?: Action }[] = [
+const NAV: { href: string; label: string; icon: typeof HouseIcon; needs?: Action; demoOnly?: boolean }[] = [
   { href: "/", label: "Home", icon: HouseIcon },
   { href: "/events", label: "Events", icon: CalendarDaysIcon },
   { href: "/community", label: "Community", icon: MessagesSquareIcon },
+  { href: "/pitches", label: "Pitch room", icon: PresentationIcon, demoOnly: true },
+  { href: "/board", label: "Ask and offer", icon: HandshakeIcon, demoOnly: true },
   { href: "/helper", label: "Event helper", icon: ClipboardListIcon, needs: "helper.use" },
   { href: "/roles", label: "Roles", icon: UsersIcon, needs: "roles.manage" },
 ];
@@ -80,7 +85,9 @@ export function AppSidebar({ data, onEditProfile, onReset }: Props) {
   const router = useRouter();
   const toggleTheme = useToggleTheme();
   const viewer = data ? currentPerson(data) : null;
-  const items = NAV.filter((item) => !item.needs || (viewer && can(viewer.role, item.needs)));
+  const items = NAV.filter((item) => !(item.demoOnly && backend.mode !== "demo")).filter(
+    (item) => !item.needs || (viewer && can(viewer.role, item.needs)),
+  );
 
   // On a phone the menu closes before a pop-up opens.
   const open = (dialog: () => void) => () => {
@@ -92,10 +99,8 @@ export function AppSidebar({ data, onEditProfile, onReset }: Props) {
     <Sidebar collapsible="icon">
       <SidebarHeader>
         <Link href="/" onClick={() => setOpenMobile(false)} className="flex items-center gap-2 rounded-md py-1">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-xs font-bold text-sidebar-primary-foreground">
-            SH
-          </span>
-          <span className="truncate font-bold group-data-[collapsible=icon]:hidden">START Hub</span>
+          <Mark />
+          <Wordmark className="text-base group-data-[collapsible=icon]:hidden" />
         </Link>
       </SidebarHeader>
 

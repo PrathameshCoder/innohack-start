@@ -13,6 +13,8 @@ const PAGES = [
   "events/index.html",
   "community/index.html",
   "helper/index.html",
+  "pitches/index.html",
+  "board/index.html",
   "roles/index.html",
   "404.html",
 ];

@@ -3,9 +3,11 @@
 // The frame around every page: sidebar and top bar, or the log in screen.
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { toast } from "sonner";
 import { AppSidebar, ThemeLabel, useToggleTheme } from "@/components/app-sidebar";
 import { AuthScreen } from "@/components/auth-screen";
+import { Wordmark } from "@/components/brand";
 import { ProfileDialog, ResetDialog } from "@/components/dialogs";
 import { EmptyState } from "@/components/states";
 import { Badge } from "@/components/ui/badge";
@@ -54,10 +56,10 @@ function subscribeMenu(listener: () => void) {
 function Brand() {
   return (
     <div className="flex items-center gap-2">
-      <Link href="/" className="text-lg font-bold tracking-tight">
-        START Hub
+      <Link href="/" aria-label="START Hub, home">
+        <Wordmark />
       </Link>
-      <Badge className="bg-amber-100 text-amber-900 dark:bg-amber-900 dark:text-amber-100">Demo mode</Badge>
+      <Badge className="border border-brand-pink/50 bg-brand-pink/10 text-brand-pink">Demo mode</Badge>
     </div>
   );
 }
@@ -124,6 +126,7 @@ function ConnectionError({ message }: { message: string }) {
 
 function MenuFrame({ app, children }: { app: AppState; children: ReactNode }) {
   const menuOpen = useSyncExternalStore(subscribeMenu, readMenu, () => true);
+  const pathname = usePathname();
   const [dialog, setDialog] = useState<"profile" | "reset" | null>(null);
   const ready = app.status === "ready" ? app : null;
 
@@ -134,8 +137,8 @@ function MenuFrame({ app, children }: { app: AppState; children: ReactNode }) {
         onEditProfile={() => setDialog("profile")}
         onReset={() => setDialog("reset")}
       />
-      <SidebarInset className="min-w-0">
-        <header className="sticky top-0 z-30 flex items-center gap-2 border-b bg-background px-2 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2">
+      <SidebarInset className="min-w-0 bg-transparent">
+        <header className="sticky top-0 z-30 flex items-center gap-2 border-b bg-background/70 px-2 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 backdrop-blur-md">
           <SidebarTrigger className="size-11" aria-label="Show or hide the menu" />
           <Brand />
         </header>
@@ -148,7 +151,9 @@ function MenuFrame({ app, children }: { app: AppState; children: ReactNode }) {
               {PROBLEMS[ready.problem]}
             </p>
           ) : null}
-          {children}
+          <div key={pathname} className="rise">
+            {children}
+          </div>
           <Footer />
         </div>
       </SidebarInset>

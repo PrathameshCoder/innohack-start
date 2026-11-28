@@ -222,6 +222,16 @@ export function demoCheck(make = createStore) {
   const texts = [
     ...data.people.map((p) => p.name),
     ...data.events.flatMap((e) => [e.title, e.place, e.description]),
+    ...data.pitches.flatMap((p) => [
+      p.team,
+      p.oneLiner,
+      p.problem,
+      ...p.feedback.flatMap((f) => [f.strength, f.improve]),
+    ]),
+    ...data.board.flatMap((b) => [b.title, b.details]),
+    ...data.events.flatMap((e) =>
+      e.handover ? [e.handover.worked, e.handover.change, ...e.handover.checklist.map((i) => i.text)] : [],
+    ),
     ...data.posts.flatMap((p) => [p.title, p.body, ...p.replies.map((r) => r.body)]),
   ];
   expect("sample data must hold no email addresses", !texts.some((t) => /[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(t)));

@@ -1,5 +1,5 @@
 // Rules for what people type or upload. supabase/schema.sql enforces the same limits.
-import type { PostKind, Visibility } from "./types.ts";
+import type { EntryKind, Handover, PitchStage, PostKind, Visibility } from "./types.ts";
 
 export const LIMITS = {
   name: 60,
@@ -10,6 +10,11 @@ export const LIMITS = {
   link: 500,
   description: 4000,
   image: 400_000, // characters of the saved picture, roughly 290 KB
+  note: 1000,
+  step: 120,
+  steps: 20,
+  team: 60,
+  oneLiner: 160,
 } as const;
 
 export class ActionError extends Error {}
@@ -110,5 +115,98 @@ export function cleanEvent(input: EventInput): EventInput {
     link,
     description: text(input.description, "description", LIMITS.description, false),
     visibility: input.visibility,
+  };
+}
+
+// ---------------------------------------------------------------- the three START features
+
+export const STAGES: Record<PitchStage, string> = {
+  idea: "Idea",
+  prototype: "Prototype",
+  users: "First users",
+};
+
+export const SKILLS = [
+  "Design",
+  "Development",
+  "Product",
+  "Marketing",
+  "Sales",
+  "Finance",
+  "Legal",
+  "Pitching",
+  "Data",
+  "Events",
+] as const;
+
+export interface PitchInput {
+  team: string;
+  oneLiner: string;
+  problem: string;
+  stage: PitchStage;
+}
+
+export interface FeedbackInput {
+  problem: number;
+  solution: number;
+  delivery: number;
+  strength: string;
+  improve: string;
+}
+
+export interface EntryInput {
+  kind: EntryKind;
+  title: string;
+  details: string;
+  tags: string[];
+}
+
+export function cleanHandover(input: Handover): Handover {
+  const checklist = input.checklist
+    .map((item) => ({ text: item.text.trim(), done: Boolean(item.done) }))
+    .filter((item) => item.text !== "");
+  if (checklist.length > LIMITS.steps) throw new ActionError(`The checklist can have ${LIMITS.steps} steps at most.`);
+  if (checklist.some((item) => item.text.length > LIMITS.step)) {
+    throw new ActionError(`A checklist step can be ${LIMITS.step} characters at most.`);
+  }
+  return {
+    worked: text(input.worked, "note on what worked", LIMITS.note, false),
+    change: text(input.change, "note on what to change", LIMITS.note, false),
+    checklist,
+  };
+}
+
+export function cleanPitch(input: PitchInput): PitchInput {
+  if (!Object.hasOwn(STAGES, input.stage)) throw new ActionError("Please choose a stage.");
+  return {
+    team: text(input.team, "team name", LIMITS.team),
+    oneLiner: text(input.oneLiner, "one-sentence pitch", LIMITS.oneLiner),
+    problem: text(input.problem, "problem", LIMITS.note),
+    stage: input.stage,
+  };
+}
+
+export function cleanFeedback(input: FeedbackInput): FeedbackInput {
+  for (const score of [input.problem, input.solution, input.delivery]) {
+    if (!Number.isInteger(score) || score < 1 || score > 5) throw new ActionError("Give each score from 1 to 5.");
+  }
+  return {
+    problem: input.problem,
+    solution: input.solution,
+    delivery: input.delivery,
+    strength: text(input.strength, "note on what is strong", LIMITS.note),
+    improve: text(input.improve, "note on what to improve", LIMITS.note),
+  };
+}
+
+export function cleanEntry(input: EntryInput): EntryInput {
+  if (!["ask", "offer"].includes(input.kind)) throw new ActionError("Choose ask or offer.");
+  const tags = [...new Set(input.tags)].filter((tag) => (SKILLS as readonly string[]).includes(tag));
+  if (tags.length === 0 || tags.length > 4) throw new ActionError("Pick one to four skills.");
+  return {
+    kind: input.kind,
+    title: text(input.title, "title", LIMITS.title),
+    details: text(input.details, "details", LIMITS.note),
+    tags,
   };
 }

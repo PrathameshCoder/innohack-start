@@ -14,9 +14,9 @@ export function CommunityView() {
   const posts = visiblePosts(data);
 
   return (
-    <div className="space-y-3">
+    <div className="stagger space-y-3">
       <div className="flex items-start justify-between gap-3">
-        <PageHeading title="Community">
+        <PageHeading title="Community" eyebrow="Ask, share, announce">
           {role === "participant"
             ? "You see announcements, questions and their replies."
             : "You see announcements, posts, questions and their replies."}

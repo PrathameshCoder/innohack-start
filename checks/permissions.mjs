@@ -45,6 +45,22 @@ const EXPECTED = [
   ["post.edit", {}, Y, N, N],
   ["post.delete", {}, Y, N, N],
   ["roles.manage", {}, Y, N, N],
+  ["handover.view", {}, Y, Y, N],
+  ["pitch.view", { own: true }, Y, Y, Y],
+  ["pitch.view", { own: false }, Y, Y, N],
+  ["pitch.create", {}, Y, Y, Y],
+  ["pitch.edit", { own: true }, Y, Y, Y],
+  ["pitch.edit", { own: false }, Y, N, N],
+  ["pitch.feedback", { own: true }, N, N, N],
+  ["pitch.feedback", { own: false }, Y, Y, N],
+  ["pitch.feedback", {}, N, N, N],
+  ["board.view", {}, Y, Y, Y],
+  ["board.post", {}, Y, Y, Y],
+  ["board.respond", { own: true }, N, N, N],
+  ["board.respond", { own: false }, Y, Y, Y],
+  ["board.respond", {}, N, N, N],
+  ["board.manage", { own: true }, Y, Y, Y],
+  ["board.manage", { own: false }, Y, N, N],
 ];
 const ORDER = ["admin", "member", "participant"];
 

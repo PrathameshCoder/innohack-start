@@ -45,6 +45,7 @@ node checks/build-output.mjs
 | Role permissions  | The app lets each role do exactly what the table says. **Our assumption, not confirmed by START.**                                                                                |
 | Demo data         | Saving and reset work, damaged data is reported, sample data holds no personal details.                                                                                           |
 | Calendar          | The `.ics` file and Google link are at the right Europe/Berlin time in winter, summer and on clock-change days, whatever time zone the device uses. **Our samples, unconfirmed.** |
+| START features    | Handover and rerun, pitch room and ask-and-offer matching follow their rules. **Our ideas, unconfirmed.**                                                                         |
 | Database rules    | `supabase/schema.sql`, run in a local Postgres, agrees with the app's rules and blocks the usual ways around them. It is not a test of your live Supabase project.                |
 | Secret keys       | No secret database key is in the files that get published.                                                                                                                        |
 | Slop scan         | No filler or unfinished markers in `site/`, `src/` or `public/`.                                                                                                                  |
@@ -105,6 +106,25 @@ helper, and the painting cases are retired as [KIT.md](KIT.md) describes.
 does not sign in to Google; Google may ask the person to. **Download .ics** makes a file for
 any calendar program, with times written in UTC. If an event has no end time, none is made
 up: the entry starts and ends at the start time, and the app says so.
+
+## The three START features (our ideas, unconfirmed)
+
+Local demo only: they have no database tables yet, so the Supabase version hides them.
+
+| Feature       | Who                | Rules                                                                                                                                                                                                                         |
+| ------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Run it again  | admins and members | Handover notes are for organisers; participants never see them. An admin or the event's creator writes them. A new run needs a new date, starts with nobody enrolled and an unticked checklist, and links to the old lessons. |
+| Pitch room    | everyone           | Participants see and change only their own pitch. Members and admins see all and give feedback (three scores and two notes), never on their own. One feedback per person.                                                     |
+| Ask and offer | everyone           | An entry has one to four skills. Open asks and offers by different people that share a skill are matched. Nobody answers their own entry; the author or an admin closes or deletes it.                                        |
+
+The rules are in `src/lib/core/features.ts` and checked by `checks/features.mjs`.
+
+## Look and feel
+
+Dark by default with a light theme. The Prompt typeface (open licence) is built into the
+app. Colours, glass cards, pill buttons, the ticker, the countdown and the blinking
+underscore follow [startnuremberg.com](https://startnuremberg.com/). No logo or image is
+taken from that site. People who ask their device for less motion get none.
 
 ## Confirmation emails
 

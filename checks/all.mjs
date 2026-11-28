@@ -14,6 +14,7 @@ import { secretCheck } from "./secrets.mjs";
 import { messageCheck } from "./messages.mjs";
 import { helperCheck } from "./event-helper.mjs";
 import { calendarCheck } from "./calendar.mjs";
+import { featureCheck } from "./features.mjs";
 
 // The database rules run in a real Postgres, which takes a moment to start, so they
 // get their own process. A crash or a missing package counts as failed.
@@ -115,6 +116,14 @@ export function runAll() {
     lines.push(`Calendar: ${calendar.passed} of ${calendar.total} checks correct in Europe/Berlin`);
     lines.push(...calendar.problems.map((p) => `  WRONG  ${p}`));
     if (calendar.problems.length > 0) ok = false;
+  }
+
+  const features = safely("START features", featureCheck, lines);
+  if (!features) ok = false;
+  else {
+    lines.push(`START features: ${features.passed} of ${features.total} checks correct (our ideas, unconfirmed)`);
+    lines.push(...features.problems.map((p) => `  WRONG  ${p}`));
+    if (features.problems.length > 0) ok = false;
   }
 
   const database = safely("Database rules", databaseRules, lines);

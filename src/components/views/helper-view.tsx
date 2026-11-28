@@ -3,13 +3,12 @@
 // Event helper: paste notes, check the facts, publish, copy the messages.
 import { useState } from "react";
 import Link from "next/link";
-import { CopyIcon } from "lucide-react";
 import { toast } from "sonner";
+import { CopyBlock } from "@/components/copy-block";
 import { Field, FormError, SELECT_CLASS, useSubmit } from "@/components/form";
 import { EmptyState, Loading, PageHeading } from "@/components/states";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { currentPerson } from "@/lib/core/actions";
@@ -74,37 +73,6 @@ function check(input: EventInput): { event: EventInput; problem: null } | { even
     if (!(error instanceof ActionError)) throw error;
     return { event: null, problem: error.message };
   }
-}
-
-function CopyBlock({ title, text }: { title: string; text: string }) {
-  return (
-    <Card size="sm">
-      <CardContent className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="font-medium">{title}</h3>
-          <Button
-            variant="outline"
-            className="h-10"
-            aria-label={`Copy the ${title}`}
-            onClick={() => {
-              // Missing on pages that are not served securely.
-              const copy = navigator.clipboard?.writeText(text) ?? Promise.reject(new Error("no clipboard"));
-              copy.then(
-                () => toast.success(`${title} copied.`),
-                () => toast.error("Copying did not work. Select the text and copy it."),
-              );
-            }}
-          >
-            <CopyIcon />
-            Copy
-          </Button>
-        </div>
-        <pre className="rounded-lg border bg-background p-3 font-sans text-sm break-words whitespace-pre-wrap">
-          {text}
-        </pre>
-      </CardContent>
-    </Card>
-  );
 }
 
 function Review({ draft }: { draft: Draft }) {
@@ -262,7 +230,9 @@ export function HelperView() {
   return (
     <div className="space-y-6">
       <div>
-        <PageHeading title="Event helper">Paste event notes, check the facts, publish and announce.</PageHeading>
+        <PageHeading title="Event helper" eyebrow="From notes to announcement">
+          Paste event notes, check the facts, publish and announce.
+        </PageHeading>
         <Badge className="bg-amber-100 text-amber-900 dark:bg-amber-900 dark:text-amber-100">
           Simulated helper, no live AI
         </Badge>

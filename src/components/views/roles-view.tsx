@@ -39,7 +39,9 @@ export function RolesView() {
 
   return (
     <div className="space-y-6">
-      <PageHeading title="Roles">Choose what each person may do.</PageHeading>
+      <PageHeading title="Roles" eyebrow="Who may do what">
+        Choose what each person may do.
+      </PageHeading>
 
       <ul className="divide-y rounded-xl border">
         {data.people.map((person) => {

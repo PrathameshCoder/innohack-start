@@ -101,6 +101,7 @@ export function createDemoBackend(
       publish({ status: "signed-out" });
     },
     reset: () => publish(toState(store.reset())),
+    change: async (update) => apply((data) => update(data, newId())),
     saveEvent: async (id, input) => apply((data) => saveEvent(data, id, input, newId())),
     deleteEvent: async (id) => apply((data) => deleteEvent(data, id)),
     setEnrolled: async (eventId, going) => apply((data) => setEnrolled(data, eventId, going)),

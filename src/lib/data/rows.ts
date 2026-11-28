@@ -46,6 +46,9 @@ export function toAppData(userId: string, rows: Rows): AppData {
   return {
     version: 1,
     currentPersonId: userId,
+    // The pitch room and the board are in the local demo only for now.
+    pitches: [],
+    board: [],
     people: rows.profiles.map(({ id, name, about, role }) => ({ id, name, about, role })),
     events: rows.events.map((e) => ({
       id: e.id,

@@ -22,6 +22,15 @@ export const ACTIONS = [
   "post.edit",
   "post.delete",
   "roles.manage",
+  "handover.view",
+  "pitch.view",
+  "pitch.create",
+  "pitch.feedback",
+  "pitch.edit",
+  "board.view",
+  "board.post",
+  "board.respond",
+  "board.manage",
 ] as const;
 export type Action = (typeof ACTIONS)[number];
 
@@ -32,7 +41,7 @@ export interface Subject {
   own?: boolean; // true when the person made it themselves
 }
 
-type Rule = "always" | "publicEvents" | "openPosts" | "ownThings";
+type Rule = "always" | "publicEvents" | "openPosts" | "ownThings" | "othersThings";
 
 const RULES: Record<Role, Partial<Record<Action, Rule>>> = {
   admin: {
@@ -50,6 +59,15 @@ const RULES: Record<Role, Partial<Record<Action, Rule>>> = {
     "post.edit": "always",
     "post.delete": "always",
     "roles.manage": "always",
+    "handover.view": "always",
+    "pitch.view": "always",
+    "pitch.create": "always",
+    "pitch.feedback": "othersThings",
+    "pitch.edit": "always",
+    "board.view": "always",
+    "board.post": "always",
+    "board.respond": "othersThings",
+    "board.manage": "always",
   },
   member: {
     "event.view": "always",
@@ -61,12 +79,29 @@ const RULES: Record<Role, Partial<Record<Action, Rule>>> = {
     "question.create": "always",
     "announcement.create": "always",
     "reply.create": "always",
+    "handover.view": "always",
+    "pitch.view": "always",
+    "pitch.create": "always",
+    "pitch.feedback": "othersThings",
+    "pitch.edit": "ownThings",
+    "board.view": "always",
+    "board.post": "always",
+    "board.respond": "othersThings",
+    "board.manage": "ownThings",
   },
   participant: {
     "event.view": "publicEvents",
     "event.rsvp": "publicEvents",
     "post.view": "openPosts",
     "question.create": "always",
+    // Participants see and change only their own pitch.
+    "pitch.view": "ownThings",
+    "pitch.create": "always",
+    "pitch.edit": "ownThings",
+    "board.view": "always",
+    "board.post": "always",
+    "board.respond": "othersThings",
+    "board.manage": "ownThings",
   },
 };
 
@@ -78,6 +113,8 @@ export function can(role: Role, action: Action, subject: Subject = {}): boolean 
   // Questions and announcements are meant for everyone.
   if (rule === "openPosts") return subject.kind === "question" || subject.kind === "announcement";
   if (rule === "ownThings") return subject.own === true;
+  // Must be known to be someone else's.
+  if (rule === "othersThings") return subject.own === false;
   return false;
 }
 

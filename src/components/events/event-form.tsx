@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { Lessons } from "@/components/events/handover";
 import { Field, FormError, SELECT_CLASS, useSubmit } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { formatDate } from "@/lib/core/dates";
+import { rerunEvent } from "@/lib/core/features";
 import type { EventItem, Visibility } from "@/lib/core/types";
 import { LIMITS, type EventInput } from "@/lib/core/validation";
 import { backend } from "@/lib/data/use-app";
@@ -22,17 +25,31 @@ const blank: EventInput = {
   visibility: "members",
 };
 
-function EventForm({ event, onDone }: { event: EventItem | null; onDone: () => void }) {
-  const [input, setInput] = useState<EventInput>(event ?? blank);
+// A new run starts with the old facts, and no date: the person has to choose it.
+function startingPoint(event: EventItem | null, template: EventItem | undefined): EventInput {
+  if (event) return event;
+  return template ? { ...template, date: "" } : blank;
+}
+
+function EventForm({ event, template, onDone }: { event: EventItem | null; template?: EventItem; onDone: () => void }) {
+  const [input, setInput] = useState<EventInput>(() => startingPoint(event, template));
   const set = (change: Partial<EventInput>) => setInput((old) => ({ ...old, ...change }));
   const { busy, error, onSubmit } = useSubmit(async () => {
-    await backend.saveEvent(event?.id ?? null, input);
-    toast.success(event ? "Event saved." : "Event created.");
+    if (template && backend.mode === "demo") {
+      await backend.change((data, newId) => rerunEvent(data, template.id, input, newId));
+      toast.success("Next run created. Its checklist is ready to tick off.");
+    } else {
+      await backend.saveEvent(event?.id ?? null, input);
+      toast.success(event ? "Event saved." : "Event created.");
+    }
     onDone();
   });
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
+      {template?.handover ? (
+        <Lessons handover={template.handover} title={`Lessons from ${formatDate(template.date)}`} />
+      ) : null}
       <Field id="event-title" label="Title">
         <Input
           id="event-title"
@@ -123,13 +140,15 @@ function EventForm({ event, onDone }: { event: EventItem | null; onDone: () => v
   );
 }
 
-// event null: a new one.
+// event null: a new one. With a template, the next run of that event.
 export function EventDialog({
   event,
+  template,
   open,
   onOpenChange,
 }: {
   event: EventItem | null;
+  template?: EventItem;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -137,10 +156,12 @@ export function EventDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{event ? "Edit event" : "Add event"}</DialogTitle>
-          <DialogDescription>Times are Nuremberg time.</DialogDescription>
+          <DialogTitle>{event ? "Edit event" : template ? "Run it again" : "Add event"}</DialogTitle>
+          <DialogDescription>
+            {template ? "Check the facts and choose the new date. " : ""}Times are Nuremberg time.
+          </DialogDescription>
         </DialogHeader>
-        <EventForm event={event} onDone={() => onOpenChange(false)} />
+        <EventForm event={event} template={template} onDone={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
   );

@@ -45,6 +45,21 @@ button at the top left.
 6. Press your name at the bottom of the menu to edit your profile.
 7. Press **Reset demo** to get the sample data back.
 
+### The three START features
+
+These are our own ideas, not yet confirmed with START. They work in the local demo only.
+
+- **Run it again** (admin or member): open **Events**, scroll to **Past**, press **Run it
+  again** on Welcome Evening and choose a new date. The checklist comes along unticked and
+  the lessons from last time are shown.
+- **Pitch room**: post a pitch, tick off preparation steps, and as a member give scored
+  feedback. A participant sees only their own pitch. The preparation list is our suggestion,
+  not official competition rules.
+- **Ask and offer**: say what you need or can do. Entries that share a skill are matched.
+
+The look follows [startnuremberg.com](https://startnuremberg.com/) (typeface, colours,
+motion). No logo or image is taken from it, and this is not an official START product.
+
 ## What works and what does not
 
 | Works                                               | Not built yet                  |

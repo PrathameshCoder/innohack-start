@@ -4,6 +4,7 @@
 // Supabase settings, people can also create their own account.
 import { useState } from "react";
 import { Field, FormError, useSubmit } from "@/components/form";
+import { Eyebrow } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -35,7 +36,10 @@ function DemoAccounts() {
               className="h-10 shrink-0"
               aria-label={`Log in as ${account.label}`}
               onClick={() => {
-                backend.signIn(account.email, account.password).catch((e: Error) => setProblem(e.message));
+                backend.signIn(account.email, account.password).then(
+                  () => window.scrollTo(0, 0),
+                  (e: Error) => setProblem(e.message),
+                );
               }}
             >
               Log in
@@ -70,6 +74,7 @@ export function AuthScreen() {
       }
     } else {
       await backend.signIn(email, password);
+      window.scrollTo(0, 0);
     }
   });
 
@@ -80,9 +85,12 @@ export function AuthScreen() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-sm space-y-4">
+    <div className="stagger mx-auto w-full max-w-sm space-y-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{creating ? "Create account" : "Log in"}</h1>
+        <Eyebrow>Community hub prototype</Eyebrow>
+        <h1 className="underscore text-4xl font-extrabold tracking-tight uppercase">
+          {creating ? "Create account" : "Log in"}
+        </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {online
             ? "This is a test app. Use a made-up name and a password you use nowhere else."
@@ -153,7 +161,7 @@ export function AuthScreen() {
               />
             </Field>
             <FormError message={error} />
-            <Button type="submit" className="h-10 w-full" disabled={busy}>
+            <Button type="submit" className="cta-sweep h-11 w-full" disabled={busy}>
               {busy ? "Please wait…" : creating ? "Create account" : "Log in"}
             </Button>
           </form>

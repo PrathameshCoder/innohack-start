@@ -7,13 +7,17 @@ import {
   ChevronDownIcon,
   MailIcon,
   MapPinIcon,
+  MegaphoneIcon,
   PencilIcon,
+  RepeatIcon,
   Trash2Icon,
   UsersIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 import { CalendarButtons } from "@/components/events/calendar-buttons";
 import { EventDialog } from "@/components/events/event-form";
+import { HandoverSection } from "@/components/events/handover";
+import { CopyBlock } from "@/components/copy-block";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -32,6 +36,7 @@ import { confirmationEmail, type Email } from "@/lib/core/email";
 import { can, canEditEvent } from "@/lib/core/permissions";
 import type { AppData, EventItem } from "@/lib/core/types";
 import { isWebLink } from "@/lib/core/validation";
+import { writeMessages } from "@/lib/event-helper/messages";
 import { backend, useAppData } from "@/lib/data/use-app";
 import { cn } from "@/lib/utils";
 
@@ -120,11 +125,30 @@ function DeleteDialog({ event, open, onClose }: { event: EventItem; open: boolea
   );
 }
 
+function MessagesDialog({ event, open, onClose }: { event: EventItem; open: boolean; onClose: () => void }) {
+  const messages = writeMessages(event);
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Announce this event</DialogTitle>
+          <DialogDescription>
+            Filled from the event’s facts. Simulated helper, no live AI. Nothing is sent.
+          </DialogDescription>
+        </DialogHeader>
+        <CopyBlock title="WhatsApp message" text={messages.whatsapp} />
+        <CopyBlock title="email" text={`Subject: ${messages.email.subject}\n\n${messages.email.body}`} />
+        <CopyBlock title="social caption" text={messages.caption} />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export function EventCard({ event, data }: { event: EventItem; data: AppData }) {
   const me = currentPerson(data);
   const address = useAppData()?.email ?? "your account email";
   const [expanded, setExpanded] = useState(false);
-  const [dialog, setDialog] = useState<"edit" | "email" | "delete" | null>(null);
+  const [dialog, setDialog] = useState<"edit" | "email" | "delete" | "messages" | "again" | null>(null);
   const [busy, setBusy] = useState(false);
   const detailsId = useId();
 
@@ -132,6 +156,8 @@ export function EventCard({ event, data }: { event: EventItem; data: AppData }) 
   const past = event.date < berlinToday();
   const mayEdit = canEditEvent(me, event);
   const mayDelete = can(me.role, "event.delete");
+  const mayRerun = backend.mode === "demo" && can(me.role, "event.create") && can(me.role, "handover.view");
+  const mayAnnounce = can(me.role, "helper.use") && !past;
   const close = () => setDialog(null);
 
   async function enrol(going: boolean) {
@@ -205,6 +231,13 @@ export function EventCard({ event, data }: { event: EventItem; data: AppData }) 
               </p>
             ) : null}
             {past ? null : <CalendarButtons event={event} />}
+            {mayAnnounce ? (
+              <Button variant="outline" className="h-10" onClick={() => setDialog("messages")}>
+                <MegaphoneIcon />
+                Announcement messages
+              </Button>
+            ) : null}
+            <HandoverSection event={event} data={data} />
             {mayEdit || mayDelete || enrolled ? (
               <div className="flex flex-wrap gap-2">
                 {enrolled ? (
@@ -242,7 +275,15 @@ export function EventCard({ event, data }: { event: EventItem; data: AppData }) 
             {expanded ? "Hide details" : "Show details"}
           </Button>
           {past ? (
-            <p className="text-muted-foreground">This event has ended</p>
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <p className="text-muted-foreground">This event has ended</p>
+              {mayRerun ? (
+                <Button className="cta-sweep h-10" onClick={() => setDialog("again")}>
+                  <RepeatIcon />
+                  Run it again
+                </Button>
+              ) : null}
+            </div>
           ) : enrolled ? (
             <div className="flex items-center gap-2">
               <p className="flex items-center gap-1 font-medium text-primary">
@@ -268,6 +309,10 @@ export function EventCard({ event, data }: { event: EventItem; data: AppData }) 
         open={dialog === "email"}
         onClose={close}
       />
+      {mayAnnounce ? <MessagesDialog event={event} open={dialog === "messages"} onClose={close} /> : null}
+      {mayRerun ? (
+        <EventDialog event={null} template={event} open={dialog === "again"} onOpenChange={(o) => !o && close()} />
+      ) : null}
       {mayDelete ? <DeleteDialog event={event} open={dialog === "delete"} onClose={close} /> : null}
     </Card>
   );

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { currentPerson, visibleEvents } from "@/lib/core/actions";
 import { berlinToday } from "@/lib/core/dates";
 import { can } from "@/lib/core/permissions";
-import { useAppData } from "@/lib/data/use-app";
+import { backend, useAppData } from "@/lib/data/use-app";
 
 export function EventsView() {
   const snapshot = useAppData();
@@ -26,7 +26,7 @@ export function EventsView() {
   return (
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-3">
-        <PageHeading title="Events">
+        <PageHeading title="Events" eyebrow="On the calendar">
           {role === "participant" ? "You see public events." : "You see all events."} Times are Nuremberg time.
         </PageHeading>
         {mayCreate ? (
@@ -37,7 +37,7 @@ export function EventsView() {
         ) : null}
       </div>
 
-      <section className="space-y-3">
+      <section className="stagger space-y-3">
         <h2 className="text-lg font-semibold">Upcoming</h2>
         {upcoming.length === 0 ? (
           <EmptyState title="No upcoming events">There is nothing on the calendar for you right now.</EmptyState>
@@ -46,8 +46,13 @@ export function EventsView() {
         )}
       </section>
 
-      <section className="space-y-3">
+      <section className="stagger space-y-3">
         <h2 className="text-lg font-semibold">Past</h2>
+        {mayCreate && backend.mode === "demo" ? (
+          <p className="text-sm text-muted-foreground">
+            Press “Run it again” on a past event to start the next one with its lessons and checklist.
+          </p>
+        ) : null}
         {past.length === 0 ? (
           <EmptyState title="No past events" />
         ) : (

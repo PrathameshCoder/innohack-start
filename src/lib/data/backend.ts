@@ -28,6 +28,9 @@ export interface Backend {
 export interface DemoBackend extends Backend {
   mode: "demo";
   reset(): void;
+  // For the features that exist in the local demo only. The change itself must
+  // check permissions (see core/features.ts).
+  change(update: (data: AppData, newId: string) => AppData): Promise<void>;
 }
 
 export interface OnlineBackend extends Backend {
