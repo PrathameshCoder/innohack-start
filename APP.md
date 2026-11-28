@@ -35,19 +35,20 @@ npm run build
 node checks/build-output.mjs
 ```
 
-| Check             | What it proves                                                                                                                                                     |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Self-test         | Each check below can still fail.                                                                                                                                   |
-| Messages          | The confirmation email carries the event's own title, date, time, place and link.                                                                                  |
-| Event helper      | Sample notes give the expected facts and flags, nothing is invented, and all three messages say exactly those facts. **Our samples, unconfirmed.**                 |
-| Real cases        | The kit's four painting cases, still running until START cases replace them.                                                                                       |
-| Confirmed answers | No confirmed answer changed without a new confirmation.                                                                                                            |
-| Role permissions  | The app lets each role do exactly what the table says. **Our assumption, not confirmed by START.**                                                                 |
-| Demo data         | Saving and reset work, damaged data is reported, sample data holds no personal details.                                                                            |
-| Database rules    | `supabase/schema.sql`, run in a local Postgres, agrees with the app's rules and blocks the usual ways around them. It is not a test of your live Supabase project. |
-| Secret keys       | No secret database key is in the files that get published.                                                                                                         |
-| Slop scan         | No filler or unfinished markers in `site/`, `src/` or `public/`.                                                                                                   |
-| Built app         | Every page is built, says "Demo mode", uses the right base path, loads no scripts or styles from other servers and holds no secret key.                            |
+| Check             | What it proves                                                                                                                                                                    |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Self-test         | Each check below can still fail.                                                                                                                                                  |
+| Messages          | The confirmation email carries the event's own title, date, time, place and link.                                                                                                 |
+| Event helper      | Sample notes give the expected facts and flags, nothing is invented, and all three messages say exactly those facts. **Our samples, unconfirmed.**                                |
+| Real cases        | The kit's four painting cases, still running until START cases replace them.                                                                                                      |
+| Confirmed answers | No confirmed answer changed without a new confirmation.                                                                                                                           |
+| Role permissions  | The app lets each role do exactly what the table says. **Our assumption, not confirmed by START.**                                                                                |
+| Demo data         | Saving and reset work, damaged data is reported, sample data holds no personal details.                                                                                           |
+| Calendar          | The `.ics` file and Google link are at the right Europe/Berlin time in winter, summer and on clock-change days, whatever time zone the device uses. **Our samples, unconfirmed.** |
+| Database rules    | `supabase/schema.sql`, run in a local Postgres, agrees with the app's rules and blocks the usual ways around them. It is not a test of your live Supabase project.                |
+| Secret keys       | No secret database key is in the files that get published.                                                                                                                        |
+| Slop scan         | No filler or unfinished markers in `site/`, `src/` or `public/`.                                                                                                                  |
+| Built app         | Every page is built, says "Demo mode", uses the right base path, loads no scripts or styles from other servers and holds no secret key.                                           |
 
 ## Roles (assumption until START confirms them)
 
@@ -98,6 +99,13 @@ the answer START confirmed and who confirmed it, are still needed. When the firs
 arrives, `cases/cases.json` and its check move from the kit's painting helper to the event
 helper, and the painting cases are retired as [KIT.md](KIT.md) describes.
 
+## Calendar
+
+**Add to Google Calendar** opens Google's new-event page with the event filled in. The app
+does not sign in to Google; Google may ask the person to. **Download .ics** makes a file for
+any calendar program, with times written in UTC. If an event has no end time, none is made
+up: the entry starts and ends at the start time, and the app says so.
+
 ## Confirmation emails
 
 After enrolling, the app shows the email a person would get, labelled as simulated. Nothing
@@ -117,6 +125,7 @@ the post instead of losing it.
 | `src/lib/core/`               | Roles, permissions, limits, data shapes, sample data. Plain TypeScript. |
 | `src/lib/data/`               | Data access: one backend for the local demo, one for Supabase.          |
 | `src/lib/event-helper/`       | Reads event notes and writes the messages.                              |
+| `src/lib/calendar/`           | Makes the Google Calendar link and the `.ics` file.                     |
 | `src/components/`, `src/app/` | Screens.                                                                |
 | `supabase/`                   | Database tables and rules, and optional sample events.                  |
 | `checks/`                     | The kit's checks and the app's checks.                                  |
