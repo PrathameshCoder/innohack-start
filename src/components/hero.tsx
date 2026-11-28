@@ -4,6 +4,7 @@
 // Everything shown comes from the app's own data.
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { ScrollRow } from "@/components/scroll-row";
 import { Eyebrow } from "@/components/states";
 import { Card, CardContent } from "@/components/ui/card";
 import { berlinToUtc } from "@/lib/calendar/calendar";
@@ -109,9 +110,5 @@ export function Ticker({ items }: { items: string[] }) {
       ))}
     </ul>
   );
-  return (
-    <div className="max-w-full overflow-x-auto pb-2">
-      <div className="flex w-max">{row(false)}</div>
-    </div>
-  );
+  return <ScrollRow label="Highlights">{row(false)}</ScrollRow>;
 }

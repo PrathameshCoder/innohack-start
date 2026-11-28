@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
+import { ScrollRow } from "@/components/scroll-row";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -197,21 +198,23 @@ export function AppNavigation({
           ) : null}
         </div>
       </div>
-      <nav aria-label="Mobile navigation" className="page-width flex gap-1 overflow-x-auto pb-3 md:hidden">
-        {navigation.map(({ href, label, short }) => (
-          <Link
-            key={href}
-            href={href}
-            aria-current={pathname === href ? "page" : undefined}
-            className={cn(
-              "min-w-fit flex-1 rounded-full px-1.5 py-2 text-center text-[13px] font-medium",
-              pathname === href ? "bg-foreground text-background" : "text-muted-foreground",
-            )}
-          >
-            {short ?? label}
-          </Link>
-        ))}
-        <MoreAreas items={more} pathname={pathname} compact />
+      <nav aria-label="Mobile navigation" className="page-width pb-2 md:hidden">
+        <ScrollRow className="gap-0.5 px-0">
+          {navigation.map(({ href, label, short }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={pathname === href ? "page" : undefined}
+              className={cn(
+                "min-w-fit flex-1 rounded-full px-1.5 py-2 text-center text-[13px] font-medium",
+                pathname === href ? "bg-foreground text-background" : "text-muted-foreground",
+              )}
+            >
+              {short ?? label}
+            </Link>
+          ))}
+          <MoreAreas items={more} pathname={pathname} compact />
+        </ScrollRow>
       </nav>
     </header>
   );

@@ -3,6 +3,7 @@
 // Search, place and the other filters of "Discover Events".
 import { useId, useMemo, useState } from "react";
 import { LoaderCircleIcon, LocateFixedIcon, SearchIcon } from "lucide-react";
+import { ScrollRow } from "@/components/scroll-row";
 import { Field, SELECT_CLASS } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -240,7 +241,7 @@ export function Filters({
           </Field>
         </div>
       </div>
-      <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Event categories">
+      <ScrollRow label="Event categories">
         {[null, ...CATEGORIES.filter((c) => counts.has(c))].map((category) => (
           <button
             key={category ?? "all"}
@@ -253,7 +254,7 @@ export function Filters({
             {category ?? "All categories"}
           </button>
         ))}
-      </div>
+      </ScrollRow>
     </div>
   );
 }

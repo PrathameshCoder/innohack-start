@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { MessagesSquareIcon, SearchIcon } from "lucide-react";
+import { ScrollRow } from "@/components/scroll-row";
 import { AddPostButton } from "@/components/add-post";
 import { PostCard } from "@/components/cards";
 import { EmptyState, Loading, PageHeading } from "@/components/states";
@@ -42,7 +43,7 @@ export function CommunityView() {
       </div>
       {can(role, "voice.join") ? <VoiceRooms name={name} /> : null}
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <ScrollRow label="Kinds of post">
           <button
             className="filter-pill"
             data-active={kind === "all"}
@@ -63,7 +64,7 @@ export function CommunityView() {
               {KIND_LABELS[item]}s
             </button>
           ))}
-        </div>
+        </ScrollRow>
         <div className="relative lg:w-72">
           <label htmlFor="community-search" className="sr-only">
             Search conversations

@@ -14,6 +14,7 @@ import {
   SparklesIcon,
   XIcon,
 } from "lucide-react";
+import { ScrollRow } from "@/components/scroll-row";
 import { EventCard } from "@/components/cards";
 import { EmptyState } from "@/components/states";
 import { Button } from "@/components/ui/button";
@@ -119,7 +120,7 @@ export function EventExplorer({
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex max-w-full gap-2 overflow-x-auto pb-1" aria-label="Event categories">
+        <ScrollRow label="Event categories">
           {categories.map((item) => {
             const Icon = CATEGORY_ICONS[item];
             return (
@@ -135,7 +136,7 @@ export function EventExplorer({
               </button>
             );
           })}
-        </div>
+        </ScrollRow>
         <div className="flex items-center gap-1 rounded-lg border bg-card p-1" aria-label="Event layout">
           <Button
             variant={layout === "grid" ? "secondary" : "ghost"}
