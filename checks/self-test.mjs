@@ -7,6 +7,7 @@ import { SCAN_ROOTS, findSlop } from "./slop-scan.mjs";
 import { permissionCheck } from "./permissions.mjs";
 import { demoCheck } from "./demo-data.mjs";
 import { buildCheck } from "./build-output.mjs";
+import { findSecretKeys } from "./secrets.mjs";
 import { createStore } from "../src/lib/data/store.ts";
 
 export function selfTest() {
@@ -35,6 +36,18 @@ export function selfTest() {
   }
   if (permissionCheck({ changeRole: (data) => data }).problems.length === 0) {
     problems.push("a role change that checks nothing still passed. The permission check has been weakened.");
+  }
+  const anyoneWrites = (data, input, id) => ({
+    ...data,
+    posts: [...data.posts, { ...input, id, authorId: data.currentPersonId, replies: [] }],
+  });
+  if (permissionCheck({ createPost: anyoneWrites }).problems.length === 0) {
+    problems.push("letting anyone publish anything still passed. The permission check has been weakened.");
+  }
+  // Built from parts, so this file does not itself look like it holds a key.
+  const madeUpKey = ["sb", "secret", "madeUpForThisTest123"].join("_");
+  if (findSecretKeys(madeUpKey).length === 0) {
+    problems.push("a secret database key was not noticed. The secret key check has been weakened.");
   }
   const neverResets = (getStorage) => {
     const store = createStore(getStorage);

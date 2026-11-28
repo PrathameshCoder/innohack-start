@@ -3,8 +3,9 @@
 // nothing from another server, and carries no filler.
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { findSlop } from "./slop-scan.mjs";
+import { filesUnder, findSecretKeys } from "./secrets.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PAGES = ["index.html", "events/index.html", "community/index.html", "roles/index.html", "404.html"];
@@ -32,6 +33,13 @@ export function buildCheck(dir = join(root, "out"), basePath = process.env.NEXT_
     }
     if (!html.includes(`href="${basePath}/manifest.webmanifest"`)) {
       problems.push(`${page}: no link to the app manifest under the base path.`);
+    }
+  }
+
+  for (const path of filesUnder(dir)) {
+    if (!/\.(html|js|json|txt|webmanifest)$/.test(path)) continue;
+    for (const what of findSecretKeys(readFileSync(path, "utf8"))) {
+      problems.push(`${relative(dir, path)}: the built app holds ${what}. Do not publish it; replace the key.`);
     }
   }
 

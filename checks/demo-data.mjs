@@ -4,6 +4,8 @@
 import { fileURLToPath } from "node:url";
 import { STORAGE_KEY, createStore } from "../src/lib/data/store.ts";
 import { createSampleData } from "../src/lib/core/sample-data.ts";
+import { LIMITS } from "../src/lib/core/validation.ts";
+import { createDemoBackend } from "../src/lib/data/demo-backend.ts";
 
 function memory(initial = {}) {
   const saved = new Map(Object.entries(initial));
@@ -60,6 +62,22 @@ export function demoCheck(make = createStore) {
   const refusing = make(() => ({ getItem: blocked, setItem: blocked }));
   expect("blocked storage should be reported on load", refusing.load().problem === "unavailable");
   expect("blocked storage should be reported on save", refusing.save(createSampleData()).problem === "unavailable");
+
+  // The demo backend saves what is allowed, and nothing else.
+  const kept = memory();
+  const demo = createDemoBackend(() => kept);
+  const savedPosts = () => JSON.parse(kept.saved.get(STORAGE_KEY)).posts;
+  demo.getState();
+  const before = savedPosts().length;
+  // The change happens at once; the promise only reports a refusal.
+  const attempt = (input) => demo.createPost(input).catch(() => {});
+  attempt({ kind: "question", title: "  Saved  ", body: "Message" });
+  expect("a new entry should be saved", savedPosts().some((p) => p.title === "Saved"));
+  attempt({ kind: "question", title: "   ", body: "Message" });
+  attempt({ kind: "question", title: "Title", body: "x".repeat(LIMITS.body + 1) });
+  demo.viewAs("p-toni");
+  attempt({ kind: "announcement", title: "Title", body: "Message" });
+  expect("empty, oversized or forbidden entries must not be saved", savedPosts().length === before + 1);
 
   const data = createSampleData();
   const texts = [

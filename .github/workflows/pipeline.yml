@@ -27,6 +27,10 @@ jobs:
     env:
       # GitHub Pages serves this project under /<repository name>.
       NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+      # Settings > Secrets and variables > Actions > Variables. Both are public values.
+      # Without them the published app runs as the local demo.
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,14 +41,15 @@ jobs:
           # The checks import the app's TypeScript directly, which needs Node 22.18 or newer.
           node-version: 24
           cache: npm
+      # Before the checks: the database rules check needs a package.
+      - name: Install the packages
+        run: npm ci
       - name: Run every check
         env:
           BASELINE_REF: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
         run: |
           node --version
           node checks/all.mjs
-      - name: Install the packages
-        run: npm ci
       - name: Lint and type check
         run: |
           npm run lint

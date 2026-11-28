@@ -1,8 +1,11 @@
 // Who may do what. This is our assumption until START confirms it.
-// checks/permissions.mjs holds the full expected table: change both together.
+// Three places must agree: this file, the expected table in checks/permissions.mjs,
+// and the database rules in supabase/schema.sql (checks/database-rules.mjs compares).
 import type { PostKind, Role, Visibility } from "./types.ts";
 
 export const ROLES = ["admin", "member", "participant"] as const satisfies readonly Role[];
+
+export const POST_KINDS = ["question", "post", "announcement"] as const satisfies readonly PostKind[];
 
 export const ACTIONS = [
   "event.view",
@@ -14,6 +17,7 @@ export const ACTIONS = [
   "post.view",
   "post.create",
   "question.create",
+  "announcement.create",
   "reply.create",
   "post.edit",
   "post.delete",
@@ -27,7 +31,7 @@ export interface Subject {
   kind?: PostKind;
 }
 
-type Rule = "always" | "publicEvents" | "questions";
+type Rule = "always" | "publicEvents" | "openPosts";
 
 const RULES: Record<Role, Partial<Record<Action, Rule>>> = {
   admin: {
@@ -40,6 +44,7 @@ const RULES: Record<Role, Partial<Record<Action, Rule>>> = {
     "post.view": "always",
     "post.create": "always",
     "question.create": "always",
+    "announcement.create": "always",
     "reply.create": "always",
     "post.edit": "always",
     "post.delete": "always",
@@ -51,12 +56,13 @@ const RULES: Record<Role, Partial<Record<Action, Rule>>> = {
     "post.view": "always",
     "post.create": "always",
     "question.create": "always",
+    "announcement.create": "always",
     "reply.create": "always",
   },
   participant: {
     "event.view": "publicEvents",
     "event.rsvp": "publicEvents",
-    "post.view": "questions",
+    "post.view": "openPosts",
     "question.create": "always",
   },
 };
@@ -66,9 +72,26 @@ export function can(role: Role, action: Action, subject: Subject = {}): boolean 
   const rule = Object.hasOwn(RULES, role) ? RULES[role][action] : undefined;
   if (rule === "always") return true;
   if (rule === "publicEvents") return subject.visibility === "public";
-  if (rule === "questions") return subject.kind === "question";
+  // Questions and announcements are meant for everyone.
+  if (rule === "openPosts") return subject.kind === "question" || subject.kind === "announcement";
   return false;
 }
+
+const CREATE_ACTION: Record<PostKind, Action> = {
+  question: "question.create",
+  post: "post.create",
+  announcement: "announcement.create",
+};
+
+export function canCreate(role: Role, kind: PostKind): boolean {
+  return Object.hasOwn(CREATE_ACTION, kind) && can(role, CREATE_ACTION[kind]);
+}
+
+export const KIND_LABELS: Record<PostKind, string> = {
+  question: "Question",
+  post: "Post",
+  announcement: "Announcement",
+};
 
 export const ROLE_LABELS: Record<Role, string> = {
   admin: "Admin",
@@ -78,6 +101,6 @@ export const ROLE_LABELS: Record<Role, string> = {
 
 export const ROLE_SUMMARIES: Record<Role, string> = {
   admin: "Manages roles. Creates, edits and deletes events and posts.",
-  member: "Sees all events, RSVPs, posts and replies in the community.",
+  member: "Sees all events, RSVPs, and writes posts, questions, announcements and replies.",
   participant: "Sees public events, RSVPs and asks questions.",
 };

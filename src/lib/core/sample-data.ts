@@ -78,6 +78,15 @@ export function createSampleData(): AppData {
     ],
     posts: [
       {
+        id: "a-doors",
+        kind: "announcement",
+        title: "Pitch Practice Night: doors open early",
+        body: "Come a little early if you would like to test your slides.",
+        authorId: "p-alex",
+        createdAt: "2026-11-27T08:00:00Z",
+        replies: [],
+      },
+      {
         id: "q-idea",
         kind: "question",
         title: "Can I come without a start-up idea?",

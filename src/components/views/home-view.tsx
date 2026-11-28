@@ -6,7 +6,7 @@ import { EmptyState, Loading, PageHeading } from "@/components/states";
 import { currentPerson, visibleEvents, visiblePosts } from "@/lib/core/actions";
 import { berlinToday } from "@/lib/core/dates";
 import { ROLE_LABELS, ROLE_SUMMARIES } from "@/lib/core/permissions";
-import { useAppData } from "@/lib/data/use-app-data";
+import { useAppData } from "@/lib/data/use-app";
 
 export function HomeView() {
   const snapshot = useAppData();

@@ -10,3 +10,4 @@ next-env.d.ts
 
 # environment files
 .env*
+!.env.example

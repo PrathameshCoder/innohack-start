@@ -4,7 +4,7 @@ import { EventCard } from "@/components/cards";
 import { EmptyState, Loading, PageHeading } from "@/components/states";
 import { currentPerson, visibleEvents } from "@/lib/core/actions";
 import { berlinToday } from "@/lib/core/dates";
-import { useAppData } from "@/lib/data/use-app-data";
+import { useAppData } from "@/lib/data/use-app";
 
 export function EventsView() {
   const snapshot = useAppData();
